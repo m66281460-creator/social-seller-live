@@ -417,7 +417,7 @@ async function publish(silent){
   var c=cfg(),title,msg,okk=false;
   var vu='';
   try{status('جاري رفع الفيديو إلى Cloudinary…');vu=await getVideoUrl();S.upErr=''}catch(e){vu='';S.upErr=(e&&e.message)||''}if(!vu){status('تعذر رفع الفيديو إلى Cloudinary، لن تُرسل البيانات إلى Make.'+(S.upErr?' السبب: '+S.upErr:''));var fb=$('upOk');fb.style.background='#fecaca';fb.style.color='#7f1d1d';fb.textContent='❌ فشل رفع الفيديو إلى Cloudinary'+(S.upErr?': '+S.upErr:'')+' — لم تُرسل البيانات إلى Make.';fb.classList.remove('hid')}else{var ub=$('upOk');ub.style.background='#10b981';ub.style.color='#022c22';ub.textContent='✅ تم رفع الفيديو إلى Cloudinary بنجاح (MP4): '+vu+(S.vsrc==='image_zoompan'?' — تعذر تسجيل الفيديو على هذا الجهاز فأُنشئ الفيديو من لقطة ثابتة':'');ub.classList.remove('hid');status('تم رفع الفيديو ✔')}
-  if(!vu||!/^https:\/\/\S+\.mp4$/.test(vu)){step(4,'');status('لم يكتمل النشر');$('resTitle').textContent='لم تُرسل أي بيانات إلى Make ❌';$('resMsg').textContent='فشل رفع الفيديو'+(S.upErr?': '+S.upErr:'')+'. لم تُرسل البيانات إلى Make.com لأن رابط الفيديو غير متوفر. أعد المحاولة.';$('resJson').classList.add('hid');$('resModal').classList.add('open');return}if(false){step(4,'');status('لم يكتمل النشر');$('resTitle').textContent='تعذر رفع الفيديو إلى Cloudinary ❌';$('resMsg').textContent='يُرسل الريل إلى Make برابط الفيديو فقط. أضف Cloud Name وUpload Preset (غير موقّع) من الإعدادات وتأكد من الاتصال ثم أعد النشر.';$('resJson').classList.add('hid');$('resModal').classList.add('open');return}
+  if(!vu||vu.indexOf('https://res.cloudinary.com/'+cfg().cloud+'/')!==0||!/\.mp4$/.test(vu)){step(4,'');status('لم يكتمل النشر');$('resTitle').textContent='لم تُرسل أي بيانات إلى Make ❌';$('resMsg').textContent='فشل رفع الفيديو'+(S.upErr?': '+S.upErr:'')+'. لم تُرسل البيانات إلى Make.com لأن رابط الفيديو غير متوفر. أعد المحاولة.';$('resJson').classList.add('hid');$('resModal').classList.add('open');return}if(false){step(4,'');status('لم يكتمل النشر');$('resTitle').textContent='تعذر رفع الفيديو إلى Cloudinary ❌';$('resMsg').textContent='يُرسل الريل إلى Make برابط الفيديو فقط. أضف Cloud Name وUpload Preset (غير موقّع) من الإعدادات وتأكد من الاتصال ثم أعد النشر.';$('resJson').classList.add('hid');$('resModal').classList.add('open');return}
   var imgUrls=[];status('جاري رفع صور المنتج إلى Cloudinary…');
   for(var ii=0;ii<S.p.imgs.length;ii++){var im0=S.p.imgs[ii],u0=im0._cu||im0._u||'';if(!u0){try{u0=await uploadImg(im0)}catch(e){u0=''}}if(u0)imgUrls.push(u0)}
   var payload={schema_version:'2.0',generated_at:new Date().toISOString(),
@@ -431,11 +431,12 @@ async function publish(silent){
   if(!c.hook){title='لا يوجد Webhook';msg='أضف رابط Make.com Webhook من إعدادات الربط التلقائي ثم أعد النشر. حزمة JSON جاهزة للنسخ.'}
   else{
     try{
-      var r=await tfetch(c.hook,{method:'POST',headers:{'Content-Type':'application/json'},body:S.lastJson},60000);
-      if(r.ok){title='تم إرسال الريل للنشر ✅';msg='استلم Make.com الحزمة (رمز الاستجابة '+r.status+'). رابط الفيديو: '+vu;okk=true}
+      var formData=new URLSearchParams();formData.append('video_url',vu);formData.append('caption',S.c.caption||'');formData.append('product_title',S.p.name);formData.append('price_sar',S.p.price||'');formData.append('hashtags',(S.c.hashtags||[]).join(' '));formData.append('payload',S.lastJson);
+      var r=await tfetch(c.hook,{method:'POST',body:formData},60000);
+      if(r.ok){title='تم إرسال الريل للنشر ✅';msg='استلم Make.com الطلب (رمز '+r.status+'). الرابط المرسل: '+vu;okk=true}
       else{title='رفض الـ Webhook الطلب ⚠️';msg='رمز الاستجابة: '+r.status+'. تحقق من الرابط وسيناريو Make.'}
     }catch(e){
-      title='تعذر الإرسال ❌';msg='لم يصل الطلب إلى Make.com'+(e&&e.message?' ('+e.message+')':'')+'. غالباً بسبب حجب CORS أو انقطاع الإنترنت أو رابط Webhook غير صحيح.';
+      title='أُرسل الطلب ولم يؤكد المتصفح الاستلام ⚠️';msg='الرابط المرسل: '+vu+'\nلم يستطع المتصفح قراءة رد Make.com'+(e&&e.message?' ('+e.message+')':'')+'. الطلب البسيط غالباً وصل، فتحقق من سجل تنفيذ السيناريو في Make. وإن لم يظهر فيه شيء فتحقق من الإنترنت ومن رابط الـ Webhook.';
     }
   }
   step(4,okk?'done':'');status(okk?'تم النشر ✔':'لم يكتمل النشر');
