@@ -431,12 +431,11 @@ async function publish(silent){
   if(!c.hook){title='لا يوجد Webhook';msg='أضف رابط Make.com Webhook من إعدادات الربط التلقائي ثم أعد النشر. حزمة JSON جاهزة للنسخ.'}
   else{
     try{
-      await tfetch(c.hook,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:S.lastJson},60000);var r={ok:true};
-      if(r.ok){title='تم إرسال الريل للنشر ✅';msg='أُرسلت الحزمة إلى Make.com (وضع no-cors، فلا يمكن للمتصفح قراءة الرد). تأكد من وصولها في سجل السيناريو. رابط الفيديو: '+(vu||'لم يُرفع، أُرسلت النصوص والبيانات فقط');okk=true}
+      var r=await tfetch(c.hook,{method:'POST',headers:{'Content-Type':'application/json'},body:S.lastJson},60000);
+      if(r.ok){title='تم إرسال الريل للنشر ✅';msg='استلم Make.com الحزمة (رمز الاستجابة '+r.status+'). رابط الفيديو: '+vu;okk=true}
       else{title='رفض الـ Webhook الطلب ⚠️';msg='رمز الاستجابة: '+r.status+'. تحقق من الرابط وسيناريو Make.'}
     }catch(e){
-      try{await tfetch(c.hook,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:S.lastJson},60000);title='أُرسل الطلب ✅';msg='أُرسلت الحزمة لكن المتصفح لم يسمح بقراءة الرد. تأكد من وصولها في سجل السيناريو.';okk=true}
-      catch(e2){title='تعذر الإرسال ❌';msg='تحقق من الإنترنت ومن رابط الـ Webhook.'}
+      title='تعذر الإرسال ❌';msg='لم يصل الطلب إلى Make.com'+(e&&e.message?' ('+e.message+')':'')+'. غالباً بسبب حجب CORS أو انقطاع الإنترنت أو رابط Webhook غير صحيح.';
     }
   }
   step(4,okk?'done':'');status(okk?'تم النشر ✔':'لم يكتمل النشر');
