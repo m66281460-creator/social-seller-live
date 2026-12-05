@@ -159,8 +159,8 @@ html,body{overflow-x:hidden;max-width:100%}
 (function(){
 var $=function(i){return document.getElementById(i)};
 var S={p:null,c:null,posts:[],times:[],blob:null,b64:'',ext:'webm',busy:false,lastJson:'',vurl:''};
-var DEF_HOOK='https://hook.eu1.make.com/hfglvghg2bsccodqvkksjjjljy2ex23n',CLOUD_NAME='vgcfiq1a',UPLOAD_PRESET='social_seller';
-function cfg(){var s={};try{s=JSON.parse(localStorage.getItem('ssa2')||'{}')||{}}catch(e){s={}}if(s.cloud==='vgcfiqla')delete s.cloud;s.hook=s.hook||DEF_HOOK;s.cloud=s.cloud||CLOUD_NAME;s.preset=s.preset||UPLOAD_PRESET;return s}
+var DEF_HOOK='https://hook.eu1.make.com/hfglvghg2bsccodqvkksjjjljy2ex23n',CLOUD_NAME='vgcfiq1a',UPLOAD_PRESET='social_seller',DEF_GEM='AQ.Ab8RN6JsFQoyhZpuZ_Z10lQRjqSacSlV4bRCdVm4k8ObMg6pjw';
+function cfg(){var s={};try{s=JSON.parse(localStorage.getItem('ssa2')||'{}')||{}}catch(e){s={}}if(s.cloud==='vgcfiqla')delete s.cloud;s.hook=s.hook||DEF_HOOK;s.cloud=s.cloud||CLOUD_NAME;s.preset=s.preset||UPLOAD_PRESET;s.gem=s.gem||DEF_GEM;return s}
 function put(o){try{localStorage.setItem('ssa2',JSON.stringify(o))}catch(e){}}
 function status(m){$('status').textContent=m}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
