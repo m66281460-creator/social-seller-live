@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>وكيل التاجر الاجتماعي | Social Seller Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--navy:#1e1b4b;--em:#10b981;--soft:#eef2ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--card:#151a30;--ink:#e8ecf8;--mute:#9aa6c4;--line:#2a3150;--soft:#1d2342}}
+body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.nav{background:var(--navy);color:#fff}
+.inp{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit}
+.inp:focus,button:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.btn{background:var(--em);color:#fff;border-radius:10px;padding:10px 18px;border:0;cursor:pointer;font:inherit;font-weight:700}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn2{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font:inherit}
+.tab{padding:10px 16px;border:0;border-bottom:3px solid transparent;color:var(--mute);cursor:pointer;background:none;font:inherit;font-weight:700}
+.tab.on{color:var(--ink);border-bottom-color:var(--em)}
+.step{flex:1;min-width:150px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:13px;transition:all .4s}
+.step.run{border-color:var(--em);color:var(--ink);box-shadow:0 0 0 3px rgba(16,185,129,.25)}
+.step.done{background:var(--em);border-color:var(--em);color:#fff}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.open{display:flex}
+.modal>div{background:var(--card);border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:22px}
+.hid{display:none}
+.tm{background:var(--soft);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--mute)}
+#landing{position:fixed;inset:0;z-index:40;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;background:radial-gradient(900px 500px at 80% 0%,rgba(16,185,129,.28),transparent 60%),radial-gradient(800px 500px at 10% 100%,rgba(99,102,241,.35),transparent 60%),#1e1b4b;transition:opacity .6s ease,transform .6s ease}
+#landing.out{opacity:0;transform:scale(1.03);pointer-events:none}
+#landing .rise{opacity:0;transform:translateY(18px);animation:rise .8s ease forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.start{background:#10b981;color:#022c22;font:inherit;font-weight:800;font-size:22px;padding:16px 48px;border-radius:999px;border:0;cursor:pointer;box-shadow:0 10px 30px rgba(16,185,129,.45);transition:transform .2s}
+.start:hover{transform:translateY(-2px) scale(1.03)}
+.start:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 16px;font-size:14px}
+@media (prefers-reduced-motion:reduce){#landing .rise{animation:none;opacity:1;transform:none}#landing,.start{transition:none}}
+html,body{overflow-x:hidden;max-width:100%}
+.inp{font-size:16px}
+#landing{padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+@media (max-width:640px){
+.nav .max-w-6xl{padding-left:12px;padding-right:12px}
+.btn,.btn2{min-height:44px}
+#run{width:100%}
+.tab{flex:1;padding:12px 8px;font-size:14px}
+.step{flex:1 1 calc(50% - 8px);min-width:calc(50% - 8px)}
+.start{font-size:20px;padding:15px 36px;width:100%;max-width:320px}
+.modal>div{padding:16px}
+#landing .chip{font-size:13px;padding:6px 12px}
+#appMain{padding-left:12px;padding-right:12px}
+}
+</style>
+</head>
+<body>
+<section id="landing" aria-label="الصفحة الرئيسية">
+  <div class="rise flex items-center gap-3 mb-10" style="animation-delay:.05s">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" fill="none"><path d="M9 14h17l1.6 16H7.4z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 14v-2.5a4 4 0 0 1 8 0V14" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M32 5l1.7 3.6L37.3 10.3 33.7 12 32 15.6 30.3 12 26.7 10.3 30.3 8.6z" fill="#34d399"/></svg>
+    <div class="text-right"><div class="font-bold" style="font-size:18px;color:#e0e7ff">وكيل التاجر الاجتماعي</div></div>
+  </div>
+  <h1 class="rise font-extrabold" style="font-size:clamp(30px,6vw,56px);line-height:1.25;max-width:760px;animation-delay:.2s">حوّل منتجك إلى ريلز يبيع… وانشره بضغطة زر</h1>
+  <p class="rise mt-5" style="max-width:620px;font-size:18px;line-height:1.8;color:#e0e7ff;animation-delay:.35s">ألصق رابط منتجك، ويسحب الوكيل الذكي صوره وبياناته، ويصنع لك ريلز من 10 ثوانٍ وخمسة منشورات تسويقية بلهجة سعودية، ثم ينشرها تلقائياً على إنستغرام.</p>
+  <div class="rise mt-9" style="animation-delay:.5s"><button class="start" id="startBtn">ابدأ الآن</button></div>
+  <div class="rise flex flex-wrap justify-center gap-2 mt-9" style="animation-delay:.65s"><span class="chip">⚡ سحب تلقائي من الرابط</span><span class="chip">🎬 ريل سينمائي 10 ثوانٍ</span><span class="chip">✨ منشورات بالذكاء الاصطناعي</span><span class="chip">🚀 نشر تلقائي</span></div>
+</section>
+<header class="nav" id="appHeader" inert>
+  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="font-extrabold text-lg">وكيل التاجر الاجتماعي | Social Seller Agent</div>
+    <div class="flex flex-wrap items-center gap-2 text-sm">
+      <span style="background:rgba(255,255,255,.12)" class="rounded-full px-3 py-1">باقة المتاجر الصغيرة: 99 ريال/شهرياً</span>
+      <button class="btn2" style="color:#1e1b4b" id="openSet">⚙️ إعدادات الربط التلقائي</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 py-6 space-y-6" id="appMain" inert>
+  <section class="card">
+    <div class="flex border-b" style="border-color:var(--line)">
+      <button class="tab on" data-tab="url">السحب التلقائي من الرابط</button>
+      <button class="tab" data-tab="manual">إدخال يدوي (احتياطي)</button>
+    </div>
+    <div class="p-5">
+      <div id="tab-url">
+        <label class="block mb-2 font-bold">رابط المنتج (سلة، زد، Shopify أو أي متجر)</label>
+        <input id="url" class="inp" dir="ltr" placeholder="https://store.example.com/product/...">
+      </div>
+      <div id="tab-manual" class="hid grid md:grid-cols-2 gap-4">
+        <div class="space-y-3">
+          <div><label class="block mb-1 font-bold">اسم المنتج</label><input id="pname" class="inp"></div>
+          <div><label class="block mb-1 font-bold">السعر (ريال)</label><input id="pprice" type="number" min="0" class="inp"></div>
+          <div><label class="block mb-1 font-bold">الوصف والمميزات</label><textarea id="pdesc" rows="3" class="inp" placeholder="ثبات عالي. رائحة فاخرة. عبوة أنيقة."></textarea></div>
+        </div>
+        <div><label class="block mb-1 font-bold">صور المنتج (يمكن اختيار أكثر من صورة)</label><input id="pimg" type="file" accept="image/*" multiple class="inp"><div id="prev" class="flex gap-2 flex-wrap mt-3"></div></div>
+      </div>
+      <div class="mt-5 flex items-center gap-4 flex-wrap">
+        <button class="btn" id="run">بدء السحب والنشر التلقائي ⚡</button>
+        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="auto"> وضع التشغيل الآلي الكامل (Auto-Pilot)</label>
+        <span id="status" class="text-sm" style="color:var(--mute)"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card p-4"><div class="flex flex-wrap gap-2" id="pipe">
+    <div class="step" data-s="1">① سحب الصور والبيانات من الرابط</div>
+    <div class="step" data-s="2">② توليد وصف الريل</div>
+    <div class="step" data-s="3">③ مونتاج فيديو 10 ثوانٍ</div>
+    <div class="step" data-s="4">④ الرفع والنشر التلقائي في الحساب</div>
+  </div></section>
+
+  <div id="out" class="hid space-y-6">
+    <section class="card p-5">
+      <h2 class="font-extrabold text-lg mb-1 text-center" id="ptitle"></h2>
+      <div id="pmeta" class="text-center mb-3" style="color:var(--mute)"></div>
+      <div class="flex justify-center">
+        <div style="width:300px;max-width:100%;aspect-ratio:9/16;background:#000;border-radius:14px;overflow:hidden;position:relative">
+          <canvas id="reel" width="720" height="1280" style="width:100%;height:100%"></canvas>
+          <video id="vid" controls playsinline class="hid" style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>
+        </div>
+      </div>
+      <div class="flex gap-2 mt-4 flex-wrap justify-center items-center">
+        <button class="btn" id="dlVid" disabled>تحميل فيديو الـ Reel 📥</button>
+        <button class="btn" id="repub" disabled>إعادة النشر الفوري 🔁</button>
+        <button class="btn2" id="reRec">إعادة المونتاج</button>
+        <span id="recSt" class="text-sm" style="color:var(--mute)"></span>
+      </div>
+      <div id="gal" class="flex gap-2 flex-wrap justify-center mt-4"></div>
+      <div id="upOk" class="hid mt-4 rounded-lg p-3 text-center font-bold" style="background:#10b981;color:#022c22;word-break:break-all" role="status"></div>
+    </section>
+    <section class="card p-5">
+      <h2 class="font-extrabold text-lg mb-3">وصف الريل والمنشورات (قابلة للتعديل)</h2>
+      <textarea id="cap" rows="4" class="inp mb-4"></textarea>
+      <div id="posts" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+  </div>
+</main>
+
+<div class="modal" id="setModal"><div>
+  <h3 class="font-extrabold text-lg mb-4">⚙️ إعدادات الربط التلقائي</h3>
+  <p class="text-sm mb-4" style="color:var(--mute)">تُحفظ في متصفحك فقط (localStorage).</p>
+  <label class="block mb-1 font-bold">Make.com Webhook URL</label>
+  <input id="kHook" dir="ltr" class="inp mb-3" placeholder="https://hook.eu1.make.com/...">
+  <label class="block mb-1 font-bold">Cloudinary Cloud Name (اختياري)</label>
+  <input id="kCloud" dir="ltr" class="inp mb-3">
+  <label class="block mb-1 font-bold">Cloudinary Upload Preset (غير موقّع)</label>
+  <input id="kPreset" dir="ltr" class="inp mb-3">
+  <label class="block mb-1 font-bold">Gemini API Key</label>
+  <input id="kGem" type="password" dir="ltr" class="inp mb-4" placeholder="AIza...">
+  <div class="flex gap-2"><button class="btn" id="saveSet">حفظ</button><button class="btn2" id="closeSet">إغلاق</button></div>
+</div></div>
+
+<div class="modal" id="resModal"><div>
+  <h3 class="font-extrabold text-lg mb-2" id="resTitle"></h3>
+  <p id="resMsg" class="mb-3"></p>
+  <pre id="resJson" class="hid text-xs p-3 rounded-lg overflow-auto" dir="ltr" style="background:var(--bg);max-height:240px;text-align:left"></pre>
+  <div class="flex gap-2 mt-3 flex-wrap"><button class="btn2" id="togJson">عرض حزمة JSON</button><button class="btn2" id="cpJson">نسخ JSON</button><button class="btn" id="closeRes">تم</button></div>
+</div></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var S={p:null,c:null,posts:[],times:[],blob:null,b64:'',ext:'webm',busy:false,lastJson:'',vurl:''};
+var CLOUD_NAME='vgcfiq1a',UPLOAD_PRESET='social_seller';
+function cfg(){try{return JSON.parse(localStorage.getItem('ssa2')||'{}')}catch(e){return {}}}
+function put(o){try{localStorage.setItem('ssa2',JSON.stringify(o))}catch(e){}}
+function status(m){$('status').textContent=m}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+var c0=cfg();if(c0.cloud||c0.preset){delete c0.cloud;delete c0.preset;put(c0)}$('auto').checked=!!c0.auto;
+$('auto').onchange=function(){var c=cfg();c.auto=$('auto').checked;put(c)};
+$('openSet').onclick=function(){var c=cfg();$('kHook').value=c.hook||'';$('kCloud').value=c.cloud||'';$('kPreset').value=c.preset||'';$('kGem').value=c.gem||'';$('setModal').classList.add('open')};
+$('closeSet').onclick=function(){$('setModal').classList.remove('open')};
+$('saveSet').onclick=function(){var c=cfg();c.hook=$('kHook').value.trim();delete c.cloud;delete c.preset;c.gem=$('kGem').value.trim();put(c);$('setModal').classList.remove('open');status('تم حفظ الإعدادات ✔')};
+$('closeRes').onclick=function(){$('resModal').classList.remove('open')};
+$('togJson').onclick=function(){$('resJson').classList.toggle('hid')};
+
+$('startBtn').onclick=function(){var L=$('landing');L.classList.add('out');['appHeader','appMain'].forEach(function(i){$(i).removeAttribute('inert')});setTimeout(function(){L.style.display='none';window.scrollTo(0,0)},600)};
+try{$('startBtn').focus()}catch(e){}
+var tab='url';
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){setTab(b.dataset.tab)}});
+function setTab(t){tab=t;document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});$('tab-url').classList.toggle('hid',t!=='url');$('tab-manual').classList.toggle('hid',t!=='manual')}
+
+function loadImg(src,cors){return new Promise(function(res,rej){var im=new Image();if(cors)im.crossOrigin='Anonymous';var to=setTimeout(function(){rej(new Error('timeout'))},12000);im.onload=function(){clearTimeout(to);res(im)};im.onerror=function(){clearTimeout(to);rej(new Error('img'))};im.src=src})}
+var manualImgs=[];
+$('pimg').onchange=async function(e){manualImgs=[];$('prev').innerHTML='';var fs=Array.prototype.slice.call(e.target.files).slice(0,6);
+  for(var i=0;i<fs.length;i++){try{var im=await loadImg(URL.createObjectURL(fs[i]),false);im._f=fs[i];manualImgs.push(im);var w=document.createElement('div');w.style.cssText='width:100%;display:flex;gap:8px;align-items:center';var lk=document.createElement('a');lk.style.cssText='font-size:12px;word-break:break-all;color:var(--mute)';lk.dir='ltr';lk.textContent='جاري الرفع إلى Cloudinary…';var t=document.createElement('img');t.src=im.src;t.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:8px';t.alt='صورة';w.insertBefore(t,w.firstChild);w.appendChild(lk);$('prev').appendChild(w);uploadImg(im).then(function(u){lk.textContent=u||'تعذر الرفع';if(u){lk.href=u;lk.target='_blank';lk.rel='noopener'}}).catch(function(){lk.textContent='تعذر الرفع إلى Cloudinary'})}catch(x){}}};
+
+async function tfetch(u,opt,ms){var ac=new AbortController(),t=setTimeout(function(){ac.abort()},ms||15000);try{var o=opt||{};o.signal=ac.signal;return await fetch(u,o)}finally{clearTimeout(t)}}
+async function getHTML(url){
+  try{var r=await tfetch('https://api.allorigins.win/get?url='+encodeURIComponent(url));if(r.ok){var j=await r.json();if(j.contents&&j.contents.length>500)return j.contents}}catch(e){}
+  var r2=await tfetch('https://corsproxy.io/?'+encodeURIComponent(url));if(!r2.ok)throw new Error('blocked');return await r2.text();
+}
+async function getImg(u){
+  try{return await loadImg(u,true)}catch(e){}
+  var px=['https://api.allorigins.win/raw?url=','https://corsproxy.io/?'];
+  for(var i=0;i<px.length;i++){try{var r=await tfetch(px[i]+encodeURIComponent(u),null,15000);if(!r.ok)continue;var b=await r.blob();if(b.type.indexOf('image')!==0)continue;return await loadImg(URL.createObjectURL(b),true)}catch(e){}}
+  throw new Error('noimg');
+}
+
+async function scrape(url){
+  var html=await getHTML(url);
+  var d=new DOMParser().parseFromString(html,'text/html');
+  var m=function(k){var e=d.querySelector('meta[property="'+k+'"],meta[name="'+k+'"]');return e?(e.getAttribute('content')||'').trim():''};
+  var h1=d.querySelector('h1');
+  var name=m('og:title')||(h1?h1.textContent.trim():'')||(d.title||'').trim();
+  if(!name)throw new Error('noname');
+  var desc=m('og:description')||m('description');
+  var price=m('product:price:amount')||m('og:price:amount');
+  var cand=[],sizes={};
+  var add=function(u,w){if(!u||typeof u!=='string')return;u=u.trim().split(' ')[0];if(u.indexOf('data:')===0)return;try{u=new URL(u,url).href}catch(e){return}if(/\.(svg|gif)(\?|$)|logo|icon|sprite|placeholder|avatar|badge|payment|loading/i.test(u))return;if(cand.indexOf(u)<0){cand.push(u);sizes[u]=w||0}};
+  ['og:image','og:image:secure_url','twitter:image','twitter:image:src'].forEach(function(k){add(m(k),9999)});
+  d.querySelectorAll('script[type="application/ld+json"]').forEach(function(s){try{var jd=JSON.parse(s.textContent);var walk=function(o){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach(walk);return}
+    if(!price&&o.offers){var of=Array.isArray(o.offers)?o.offers[0]:o.offers;if(of&&(of.price||of.lowPrice))price=String(of.price||of.lowPrice)}
+    if(o.image){(Array.isArray(o.image)?o.image:[o.image]).forEach(function(v){add(typeof v==='string'?v:(v&&v.url),5000)})}
+    Object.keys(o).forEach(function(k){if(k!=='image')walk(o[k])})};walk(jd)}catch(e){}});
+  d.querySelectorAll('img').forEach(function(e){var w=parseInt(e.getAttribute('width')||'0',10);if(w&&w<150)return;add(e.getAttribute('data-zoom-image')||e.getAttribute('data-src')||e.getAttribute('data-original')||e.getAttribute('src')||(e.getAttribute('srcset')||'').split(',').pop().trim(),w||1000)});
+  if(!price){var body=d.body?d.body.textContent:'';var a=body.match(/([\d][\d,.]*)\s*(?:ريال|SAR|ر\.س)/i)||body.match(/(?:ريال|SAR|ر\.س)\s*([\d][\d,.]*)/i);if(a)price=a[1]}
+  price=price?String(Math.round(parseFloat(String(price).replace(/,/g,'')))):'';
+  if(price==='NaN')price='';
+  cand.sort(function(a,b){return sizes[b]-sizes[a]});
+  var imgs=[];
+  for(var i=0;i<cand.length&&imgs.length<5&&i<14;i++){status('جاري تحميل الصور… ('+imgs.length+')');try{var im=await getImg(cand[i]);if(im.width>=300&&im.height>=300){imgs.push(im);im._u=cand[i]}}catch(e){}}
+  return {name:name.slice(0,80),price:price,desc:desc.slice(0,300),imgs:imgs};
+}
+
+function feats(p){var f=(p.desc||'').split(/[.\n،,\-•]+/).map(function(s){return s.trim()}).filter(function(s){return s.length>2&&s.length<40});var d=['جودة عالية تدوم معك','تصميم عملي وأنيق','توصيل سريع لين باب بيتك'];return [f[0]||d[0],f[1]||d[1],f[2]||d[2]]}
+function local(p){
+  var n=p.name,pr=p.price||'—',F=feats(p),tag=['#السعودية','#تسوق_اونلاين','#عروض','#ريلز'];
+  return {headline:n,features:F,hashtags:tag,
+   caption:'وصل حديثاً ✨ '+n+' بـ '+pr+' ريال بس! اطلبه الحين من الرابط في البايو 🛒',
+   posts:[
+    {style:'أسلوب القصة',text:'كنت أدوّر على شي يريّحني وما أتعب فيه… لين جربت '+n+' ✨\nمن أول يوم حسيت بالفرق!\nالسعر '+pr+' ريال بس 👇'},
+    {style:'عرض بيعي مباشر',text:'🔥 عرض خاص على '+n+'!\nبس '+pr+' ريال والكمية محدودة.\nاطلبه الحين 🛒'},
+    {style:'منشور تفاعلي',text:'سؤال لكم 🤔 لو تختارون بين '+n+' والطريقة القديمة، وش تاخذون؟\nاكتبوا لي في التعليقات 👇'},
+    {style:'إبراز المميزات',text:'ليش '+n+'؟\n✅ '+F[0]+'\n✅ '+F[1]+'\n✅ '+F[2]+'\nكل هذا بـ '+pr+' ريال 👌'},
+    {style:'حل مشكلة العميل',text:'تعبت وأنت تدوّر على الأنسب؟ 😩\n'+n+' هو الحل، يوفر عليك وقتك وجهدك.\nجرّبه بـ '+pr+' ريال 💚'}]};
+}
+async function gemini(p,key){
+  var q='أنت خبير تسويق سعودي. أعد JSON فقط: {"headline":"","caption":"وصف ريل قصير باللهجة السعودية البيضاء","hashtags":["#.."],"features":["","",""],"posts":[{"style":"","text":""}]} مع 5 منشورات بهذا الترتيب: أسلوب القصة، عرض بيعي مباشر بالسعر، منشور تفاعلي، إبراز المميزات، حل مشكلة العميل.\nالمنتج: '+p.name+'\nالسعر: '+p.price+' ريال\nالوصف: '+p.desc;
+  var r=await tfetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:q}]}],generationConfig:{responseMimeType:'application/json'}})},30000);
+  if(!r.ok)throw new Error('gem');var j=await r.json();
+  var o=JSON.parse(j.candidates[0].content.parts[0].text.replace(/```json|```/g,'').trim());
+  if(!o.posts||o.posts.length<5||!o.caption)throw new Error('shape');
+  o.posts=o.posts.slice(0,5);o.features=(o.features&&o.features.length>=3)?o.features.slice(0,3):feats(p);o.hashtags=o.hashtags||[];return o;
+}
+
+function cover(x,im,W,H,z,ox){var s=Math.max(W/im.width,H/im.height)*z,w=im.width*s,h=im.height*s;x.drawImage(im,(W-w)/2+(ox||0),(H-h)/2,w,h)}
+function wrap(x,t,mw){var w=t.split(' '),l=[],c='';w.forEach(function(k){var tt=c?c+' '+k:k;if(x.measureText(tt).width>mw&&c){l.push(c);c=k}else c=tt});if(c)l.push(c);return l}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function pill(x,cx,cy,w,h,col,txt,font,tc){x.fillStyle=col;rr(x,cx-w/2,cy-h/2,w,h,h/2);x.fill();x.fillStyle=tc;x.font=font;x.fillText(txt,cx,cy+2)}
+
+function drawReel(x,t){
+  var W=720,H=1280,I=S.p.imgs,n=I.length,seg=10/n,i=Math.min(n-1,Math.floor(t/seg)),u=(t-i*seg)/seg,dir=i%2?1:-1;
+  x.globalAlpha=1;x.fillStyle='#1e1b4b';x.fillRect(0,0,W,H);
+  if(i>0&&u*seg<.6){cover(x,I[i-1],W,H,1.05+.2,(-dir)*(.5)*70)}
+  x.globalAlpha=(i>0&&u*seg<.6)?(u*seg)/.6:1;cover(x,I[i],W,H,1.05+.2*u,dir*(u-.5)*70);x.globalAlpha=1;
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(30,27,75,.6)');g.addColorStop(.4,'rgba(30,27,75,0)');g.addColorStop(1,'rgba(30,27,75,.92)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+  function fade(a,b){if(t<a||t>b)return 0;return Math.min(1,(t-a)/.4,(b-t)/.4)}
+  var a1=fade(0,3.6),a2=fade(3.8,7.6),a3=fade(7.8,10.1);
+  if(a1>0){x.globalAlpha=a1;var by=900+(1-a1)*40;pill(x,W/2,by,330,86,'#10b981','وصل حديثاً ✨','800 46px Tajawal, sans-serif','#fff');x.fillStyle='#fff';x.font='800 64px Tajawal, sans-serif';wrap(x,S.p.name,W-100).slice(0,3).forEach(function(s,k){x.fillText(s,W/2,by+100+k*78)})}
+  if(a2>0){x.globalAlpha=1;x.font='700 40px Tajawal, sans-serif';S.c.features.forEach(function(f,k){var p=Math.max(0,Math.min(1,(t-3.9-k*.5)/.5));if(p<=0)return;x.globalAlpha=Math.min(p,a2);var off=(1-p)*160;pill(x,W/2+off,880+k*116,W-120,92,'rgba(255,255,255,.94)','✅  '+f.slice(0,34),'700 38px Tajawal, sans-serif','#1e1b4b')})}
+  if(a3>0){x.globalAlpha=a3;var sc=1+.04*Math.sin(t*6);x.save();x.translate(W/2,860);x.scale(sc,sc);pill(x,0,0,460,130,'#fbbf24',(S.p.price||'—')+' ريال','800 72px Tajawal, sans-serif','#1e1b4b');x.restore();pill(x,W/2,1020,620,100,'#10b981','اطلب الآن من الرابط في البايو 🛒','800 38px Tajawal, sans-serif','#fff')}
+  x.globalAlpha=1;x.fillStyle='#10b981';x.fillRect(0,H-10,W*(Math.min(t,10)/10),10);
+}
+
+var AC=null;function getAC(){if(!AC||AC.state==='closed'){AC=new (window.AudioContext||window.webkitAudioContext)()}if(AC.resume)AC.resume();return AC}
+function record(){
+  return new Promise(function(resolve){
+    var c=$('reel'),x=c.getContext('2d');
+    $('vid').classList.add('hid');$('upOk').classList.add('hid');$('dlVid').disabled=true;$('repub').disabled=true;
+    if(!window.MediaRecorder||!c.captureStream){$('recSt').textContent='المتصفح لا يدعم تسجيل الفيديو';drawReel(x,2);resolve(false);return}
+    var stream=c.captureStream(30),ac=null;
+    try{
+      ac=getAC();var dest=ac.createMediaStreamDestination(),mg=ac.createGain();mg.gain.value=.5;mg.connect(dest);
+      var ch=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]],t0=ac.currentTime+.05;
+      for(var k=0;k<5;k++){ch[k%4].forEach(function(f){var o=ac.createOscillator(),gn=ac.createGain();o.type='triangle';o.frequency.value=f;gn.gain.setValueAtTime(0,t0+k*2);gn.gain.linearRampToValueAtTime(.06,t0+k*2+.4);gn.gain.linearRampToValueAtTime(0,t0+k*2+2);o.connect(gn);gn.connect(mg);o.start(t0+k*2);o.stop(t0+k*2+2.05)})}
+      for(var b=0;b<20;b++){var o2=ac.createOscillator(),g2=ac.createGain();o2.type='sine';o2.frequency.value=b%2?523.3:659.3;g2.gain.setValueAtTime(0,t0+b*.5);g2.gain.linearRampToValueAtTime(.05,t0+b*.5+.03);g2.gain.exponentialRampToValueAtTime(.001,t0+b*.5+.4);o2.connect(g2);g2.connect(mg);o2.start(t0+b*.5);o2.stop(t0+b*.5+.45)}
+      dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr)});
+    }catch(e){ac=null}
+    var types=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],mt='';
+    for(var q=0;q<types.length;q++){if(MediaRecorder.isTypeSupported(types[q])){mt=types[q];break}}
+    var rec,chunks=[];
+    try{rec=mt?new MediaRecorder(stream,{mimeType:mt}):new MediaRecorder(stream)}catch(e){$('recSt').textContent='تعذر بدء التسجيل';resolve(false);return}
+    S.ext=(rec.mimeType||mt).indexOf('mp4')>-1?'mp4':'webm';
+    rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=function(){
+      
+      S.blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});S.vurl='';
+      var v=$('vid');v.src=URL.createObjectURL(S.blob);v.classList.remove('hid');
+      var fr=new FileReader();fr.onloadend=function(){S.b64=fr.result;$('dlVid').disabled=false;$('repub').disabled=false;$('recSt').textContent='الفيديو جاهز ✔';resolve(true)};fr.readAsDataURL(S.blob);
+    };
+    rec.start(200);var st=performance.now();
+    (function loop(){var t=(performance.now()-st)/1000;if(t>=10){drawReel(x,10);rec.stop();return}drawReel(x,t);$('recSt').textContent='جاري المونتاج… '+Math.ceil(10-t)+' ث';requestAnimationFrame(loop)})();
+  });
+}
+
+function slots(){var b=new Date();b.setDate(b.getDate()+1);b.setHours(9,0,0,0);return [0,5,26,31,50].map(function(h,i){return new Date(b.getTime()+h*3600000+(Math.floor(Math.random()*40)+i*3)*60000)})}
+function fmt(d){return d.toLocaleString('ar-SA',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function renderPosts(){
+  $('posts').innerHTML=S.posts.map(function(p,i){return '<div class="card p-4 flex flex-col gap-2"><div class="flex justify-between items-center"><b>'+(i+1)+'. '+esc(p.style)+'</b><span class="tm">🕒 '+fmt(S.times[i])+'</span></div><textarea class="inp" rows="6" data-i="'+i+'">'+esc(p.text)+'</textarea></div>'}).join('');
+  document.querySelectorAll('#posts textarea').forEach(function(t){t.oninput=function(){S.posts[+t.dataset.i].text=t.value}});
+  $('cap').value=S.c.caption;$('cap').oninput=function(){S.c.caption=$('cap').value};
+}
+function renderGallery(){
+  var g=$('gal'),L=S.p.imgs;g.innerHTML='';
+  L.forEach(function(im,i){var t=document.createElement('img');t.src=im.src;t.alt='صورة '+(i+1);t.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:8px;border:3px solid #10b981';g.appendChild(t)});var lk2=document.createElement('div');lk2.style.cssText='width:100%;text-align:center;font-size:12px;color:var(--mute);word-break:break-all';lk2.dir='ltr';L.forEach(function(m){if(m._cu){var d1=document.createElement('div');d1.textContent=m._cu;lk2.appendChild(d1)}});g.appendChild(lk2);
+}
+
+function step(n,s){var e=document.querySelector('.step[data-s="'+n+'"]');e.classList.remove('run','done');if(s)e.classList.add(s)}
+
+async function getProduct(){
+  if(tab==='url'){
+    var u=$('url').value.trim();
+    if(!/^https?:\/\//i.test(u)){status('أدخل رابطاً صحيحاً يبدأ بـ https://');return null}
+    try{
+      status('جاري سحب بيانات الصفحة…');var p=await scrape(u);
+      $('pname').value=p.name;$('pprice').value=p.price;$('pdesc').value=p.desc;
+      if(!p.imgs.length){setTab('manual');status('تم سحب البيانات لكن تعذر تحميل الصور. ارفع صور المنتج يدوياً ثم اضغط بدء.');return null}
+      if(!p.price){status('لم أجد السعر في الصفحة. أضفه في الإدخال اليدوي إن رغبت.')}
+      p.url=u;return p;
+    }catch(e){setTab('manual');status('المتجر محمي أو محجوب من البروكسي. استخدم الإدخال اليدوي.');return null}
+  }
+  var n=$('pname').value.trim();
+  if(!n){status('اكتب اسم المنتج أولاً');return null}
+  if(!manualImgs.length){status('ارفع صورة واحدة على الأقل');return null}
+  return {name:n,price:$('pprice').value.trim(),desc:$('pdesc').value.trim(),imgs:manualImgs.slice(),url:null};
+}
+
+$('run').onclick=async function(){try{getAC()}catch(e){}
+  if(S.busy)return;S.busy=true;$('run').disabled=true;for(var i=1;i<=4;i++)step(i,'');$('out').classList.add('hid');
+  try{
+    step(1,'run');var p=await getProduct();if(!p){step(1,'');return}
+    S.p=p;step(1,'done');
+    if(!p.url){status('جاري رفع الصور إلى Cloudinary…');for(var ui=0;ui<p.imgs.length;ui++){try{await uploadImg(p.imgs[ui])}catch(e){}}}
+    try{await document.fonts.load('800 40px Tajawal');await document.fonts.load('700 40px Tajawal')}catch(e){}
+    step(2,'run');status('جاري توليد وصف الريل والمنشورات…');
+    var key=cfg().gem,c=null;
+    if(key){try{c=await gemini(p,key)}catch(e){status('تعذر الاتصال بـ Gemini، تم استخدام الوضع التجريبي.')}}
+    if(!c)c=local(p);
+    S.c=c;S.posts=c.posts.map(function(q){return {style:q.style,text:q.text}});S.times=slots();step(2,'done');
+    $('out').classList.remove('hid');$('ptitle').textContent=p.name;$('pmeta').textContent=(p.price?p.price+' ريال':'السعر غير محدد')+' · '+p.imgs.length+' صور';
+    renderPosts();renderGallery();$('out').scrollIntoView({behavior:'smooth'});
+    step(3,'run');status('جاري مونتاج الريل (10 ثوانٍ)…');
+    var ok=await record();if(!ok){status('تعذر المونتاج في هذا المتصفح.');return}
+    step(3,'done');
+    if($('auto').checked&&cfg().hook){step(4,'run');status('Auto-Pilot: جاري الرفع والنشر…');await publish(true)}
+    else{status('الريل جاهز. اضغط "إعادة النشر الفوري" للنشر، أو فعّل Auto-Pilot.')}
+  }catch(e){status('حدث خطأ غير متوقع: '+(e.message||e))}
+  finally{S.busy=false;$('run').disabled=false}
+};
+$('reRec').onclick=function(){try{getAC()}catch(e){}if(!S.p||S.busy)return;S.busy=true;record().then(function(){S.busy=false})};
+$('repub').onclick=function(){if(!S.p||S.busy)return;S.busy=true;step(4,'run');publish(false).then(function(){S.busy=false})};
+$('dlVid').onclick=function(){if(!S.blob)return;var a=document.createElement('a');a.href=URL.createObjectURL(S.blob);a.download='social-seller-reel.'+S.ext;document.body.appendChild(a);a.click();a.remove()};
+$('cpJson').onclick=function(){var b=$('cpJson');var done=function(){b.textContent='تم النسخ ✔'};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(S.lastJson).then(done,fb)}else fb();
+  function fb(){var a=document.createElement('textarea');a.value=S.lastJson;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()}};
+
+async function uploadImg(im){
+  if(im._cu)return im._cu;
+  var cn=CLOUD_NAME;if(!im._f)return '';
+  var fd=new FormData();fd.append('file',im._f,im._f.name||'product.jpg');fd.append('upload_preset',UPLOAD_PRESET);
+  var r=await tfetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(cn)+'/image/upload',{method:'POST',body:fd},60000);
+  if(!r.ok)throw new Error('cld');var j=await r.json();im._cu=j.secure_url||'';return im._cu;
+}
+async function upload(){
+  var cn=CLOUD_NAME,pr=UPLOAD_PRESET;if(!S.blob)return '';
+  if(S.vurl)return S.vurl;
+  var fd=new FormData();fd.append('file',new Blob([S.blob],{type:S.blob.type||'video/webm'}),'reel.webm');fd.append('upload_preset',pr);
+  var r=await tfetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(cn)+'/video/upload',{method:'POST',body:fd},120000);
+  if(!r.ok){var em='';try{var ej=await r.json();em=(ej.error&&ej.error.message)||''}catch(e){}throw new Error(em||('HTTP '+r.status))}var j=await r.json();if(!j.secure_url)throw new Error('لم يرجع Cloudinary رابطاً صالحاً');S.vurl=j.secure_url.replace(/\.[a-z0-9]+$/i,'.mp4');return S.vurl;
+}
+
+async function publish(silent){
+  var c=cfg(),title,msg,okk=false;
+  var vu='';
+  try{status('جاري رفع الفيديو إلى Cloudinary…');vu=await upload();S.upErr=''}catch(e){vu='';S.upErr=(e&&e.message)||''}if(!vu){status('تعذر رفع الفيديو إلى Cloudinary، لن تُرسل البيانات إلى Make.'+(S.upErr?' السبب: '+S.upErr:''));var fb=$('upOk');fb.style.background='#fecaca';fb.style.color='#7f1d1d';fb.textContent='❌ فشل رفع الفيديو إلى Cloudinary'+(S.upErr?': '+S.upErr:'')+' — لم تُرسل البيانات إلى Make.';fb.classList.remove('hid')}else{var ub=$('upOk');ub.style.background='#10b981';ub.style.color='#022c22';ub.textContent='✅ تم رفع الفيديو إلى Cloudinary بنجاح (MP4): '+vu;ub.classList.remove('hid');status('تم رفع الفيديو ✔')}
+  if(!vu||!/^https:\/\/\S+\.mp4$/.test(vu)){step(4,'');status('لم يكتمل النشر');$('resTitle').textContent='لم تُرسل أي بيانات إلى Make ❌';$('resMsg').textContent='فشل رفع الفيديو'+(S.upErr?': '+S.upErr:'')+'. لم تُرسل البيانات إلى Make.com لأن رابط الفيديو غير متوفر. أعد المحاولة.';$('resJson').classList.add('hid');$('resModal').classList.add('open');return}if(false){step(4,'');status('لم يكتمل النشر');$('resTitle').textContent='تعذر رفع الفيديو إلى Cloudinary ❌';$('resMsg').textContent='يُرسل الريل إلى Make برابط الفيديو فقط. أضف Cloud Name وUpload Preset (غير موقّع) من الإعدادات وتأكد من الاتصال ثم أعد النشر.';$('resJson').classList.add('hid');$('resModal').classList.add('open');return}
+  var imgUrls=[];status('جاري رفع صور المنتج إلى Cloudinary…');
+  for(var ii=0;ii<S.p.imgs.length;ii++){var im0=S.p.imgs[ii],u0=im0._cu||im0._u||'';if(!u0){try{u0=await uploadImg(im0)}catch(e){u0=''}}if(u0)imgUrls.push(u0)}
+  var payload={schema_version:'2.0',generated_at:new Date().toISOString(),
+    product:{title:S.p.name,price_sar:S.p.price,description:S.p.desc,source_url:S.p.url},
+    reel:{caption:S.c.caption,hashtags:S.c.hashtags,duration_sec:10,aspect:'9:16',size:'720x1280',format:S.ext,video_url:vu||null,video_upload_failed:!vu},
+    images:imgUrls,
+    posts:S.posts.map(function(p,i){return {order:i+1,style:p.style,text:p.text,schedule_at:S.times[i].toISOString()}})};
+  S.lastJson=JSON.stringify(payload,null,2);
+  var show=S.lastJson;
+  $('resJson').textContent=show.length>6000?show.slice(0,6000)+'\n…':show;$('resJson').classList.add('hid');$('cpJson').textContent='نسخ JSON';
+  if(!c.hook){title='لا يوجد Webhook';msg='أضف رابط Make.com Webhook من إعدادات الربط التلقائي ثم أعد النشر. حزمة JSON جاهزة للنسخ.'}
+  else{
+    try{
+      await tfetch(c.hook,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:S.lastJson},60000);var r={ok:true};
+      if(r.ok){title='تم إرسال الريل للنشر ✅';msg='أُرسلت الحزمة إلى Make.com (وضع no-cors، فلا يمكن للمتصفح قراءة الرد). تأكد من وصولها في سجل السيناريو. رابط الفيديو: '+(vu||'لم يُرفع، أُرسلت النصوص والبيانات فقط');okk=true}
+      else{title='رفض الـ Webhook الطلب ⚠️';msg='رمز الاستجابة: '+r.status+'. تحقق من الرابط وسيناريو Make.'}
+    }catch(e){
+      try{await tfetch(c.hook,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:S.lastJson},60000);title='أُرسل الطلب ✅';msg='أُرسلت الحزمة لكن المتصفح لم يسمح بقراءة الرد. تأكد من وصولها في سجل السيناريو.';okk=true}
+      catch(e2){title='تعذر الإرسال ❌';msg='تحقق من الإنترنت ومن رابط الـ Webhook.'}
+    }
+  }
+  step(4,okk?'done':'');status(okk?'تم النشر ✔':'لم يكتمل النشر');
+  $('resTitle').textContent=title;$('resMsg').textContent=msg;$('resModal').classList.add('open');
+}
+})();
+</script>
+</body>
+</html>
