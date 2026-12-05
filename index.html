@@ -159,16 +159,16 @@ html,body{overflow-x:hidden;max-width:100%}
 (function(){
 var $=function(i){return document.getElementById(i)};
 var S={p:null,c:null,posts:[],times:[],blob:null,b64:'',ext:'webm',busy:false,lastJson:'',vurl:''};
-var CLOUD_NAME='vgcfiq1a',UPLOAD_PRESET='social_seller';
-function cfg(){try{return JSON.parse(localStorage.getItem('ssa2')||'{}')}catch(e){return {}}}
+var DEF_HOOK='https://hook.eu1.make.com/hfglvghg2bsccodqvkksjjjljy2ex23n',CLOUD_NAME='vgcfiq1a',UPLOAD_PRESET='social_seller';
+function cfg(){var s={};try{s=JSON.parse(localStorage.getItem('ssa2')||'{}')||{}}catch(e){s={}}if(s.cloud==='vgcfiqla')delete s.cloud;s.hook=s.hook||DEF_HOOK;s.cloud=s.cloud||CLOUD_NAME;s.preset=s.preset||UPLOAD_PRESET;return s}
 function put(o){try{localStorage.setItem('ssa2',JSON.stringify(o))}catch(e){}}
 function status(m){$('status').textContent=m}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
-var c0=cfg();if(c0.cloud||c0.preset){delete c0.cloud;delete c0.preset;put(c0)}$('auto').checked=!!c0.auto;
+var c0=cfg();$('auto').checked=!!c0.auto;
 $('auto').onchange=function(){var c=cfg();c.auto=$('auto').checked;put(c)};
 $('openSet').onclick=function(){var c=cfg();$('kHook').value=c.hook||'';$('kCloud').value=c.cloud||'';$('kPreset').value=c.preset||'';$('kGem').value=c.gem||'';$('setModal').classList.add('open')};
 $('closeSet').onclick=function(){$('setModal').classList.remove('open')};
-$('saveSet').onclick=function(){var c=cfg();c.hook=$('kHook').value.trim();delete c.cloud;delete c.preset;c.gem=$('kGem').value.trim();put(c);$('setModal').classList.remove('open');status('تم حفظ الإعدادات ✔')};
+$('saveSet').onclick=function(){var c=cfg();c.hook=$('kHook').value.trim();c.cloud=$('kCloud').value.trim();c.preset=$('kPreset').value.trim();c.gem=$('kGem').value.trim();put(c);$('setModal').classList.remove('open');status('تم حفظ الإعدادات ✔')};
 $('closeRes').onclick=function(){$('resModal').classList.remove('open')};
 $('togJson').onclick=function(){$('resJson').classList.toggle('hid')};
 
@@ -357,13 +357,13 @@ $('cpJson').onclick=function(){var b=$('cpJson');var done=function(){b.textConte
 
 async function uploadImg(im){
   if(im._cu)return im._cu;
-  var cn=CLOUD_NAME;if(!im._f)return '';
-  var fd=new FormData();fd.append('file',im._f,im._f.name||'product.jpg');fd.append('upload_preset',UPLOAD_PRESET);
+  var cn=cfg().cloud;if(!im._f)return '';
+  var fd=new FormData();fd.append('file',im._f,im._f.name||'product.jpg');fd.append('upload_preset',cfg().preset);
   var r=await tfetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(cn)+'/image/upload',{method:'POST',body:fd},60000);
   if(!r.ok)throw new Error('cld');var j=await r.json();im._cu=j.secure_url||'';return im._cu;
 }
 async function upload(){
-  var cn=CLOUD_NAME,pr=UPLOAD_PRESET;if(!S.blob)return '';
+  var cc=cfg(),cn=cc.cloud,pr=cc.preset;if(!S.blob)return '';
   if(S.vurl)return S.vurl;
   var fd=new FormData();fd.append('file',new Blob([S.blob],{type:S.blob.type||'video/webm'}),'reel.webm');fd.append('upload_preset',pr);
   var r=await tfetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(cn)+'/video/upload',{method:'POST',body:fd},120000);
