@@ -151,7 +151,7 @@ html,body{overflow-x:hidden;max-width:100%}
 
 <div class="modal" id="resModal"><div>
   <h3 class="font-extrabold text-lg mb-2" id="resTitle"></h3>
-  <p id="resMsg" class="mb-3"></p>
+  <p id="resMsg" class="mb-3" style="white-space:pre-wrap;word-break:break-all"></p>
   <pre id="resJson" class="hid text-xs p-3 rounded-lg overflow-auto" dir="ltr" style="background:var(--bg);max-height:240px;text-align:left"></pre>
   <div class="flex gap-2 mt-3 flex-wrap"><button class="btn2" id="togJson">عرض حزمة JSON</button><button class="btn2" id="cpJson">نسخ JSON</button><button class="btn" id="closeRes">تم</button></div>
 </div></div>
@@ -432,12 +432,12 @@ async function publish(silent){
   if(!c.hook){title='لا يوجد Webhook';msg='أضف رابط Make.com Webhook من إعدادات الربط التلقائي ثم أعد النشر. حزمة JSON جاهزة للنسخ.'}
   else{
     try{
-      var formData=new URLSearchParams();formData.append('video_url',vu);formData.append('caption',S.c.caption||'');formData.append('product_title',S.p.name);formData.append('price_sar',S.p.price||'');formData.append('hashtags',(S.c.hashtags||[]).join(' '));formData.append('payload',S.lastJson);
-      var r=await tfetch(c.hook,{method:'POST',body:formData},60000);
-      if(r.ok){title='تم إرسال الريل للنشر ✅';msg='استلم Make.com الطلب (رمز '+r.status+'). الرابط المرسل: '+vu;okk=true}
+      var bodyData=new URLSearchParams();var sentText=JSON.stringify({reel:{video_url:vu,caption:S.c.caption||''}});bodyData.append('value',sentText);
+      var r=await fetch(c.hook,{method:'POST',body:bodyData});
+      if(r.ok){title='تم إرسال الريل للنشر ✅';msg='استلم Make.com الطلب (رمز '+r.status+').\nالنص المرسل:\n'+sentText;okk=true;var gb=$('upOk');gb.style.background='#10b981';gb.style.color='#022c22';gb.textContent='✅ تم الإرسال إلى Make.com — النص المرسل: '+sentText;gb.classList.remove('hid')}
       else{title='رفض الـ Webhook الطلب ⚠️';msg='رمز الاستجابة: '+r.status+'. تحقق من الرابط وسيناريو Make.'}
     }catch(e){
-      title='أُرسل الطلب ولم يؤكد المتصفح الاستلام ⚠️';msg='الرابط المرسل: '+vu+'\nلم يستطع المتصفح قراءة رد Make.com'+(e&&e.message?' ('+e.message+')':'')+'. الطلب البسيط غالباً وصل، فتحقق من سجل تنفيذ السيناريو في Make. وإن لم يظهر فيه شيء فتحقق من الإنترنت ومن رابط الـ Webhook.';
+      title='أُرسل الطلب ولم يؤكد المتصفح الاستلام ⚠️';msg='النص المرسل: '+sentText+'\nلم يستطع المتصفح قراءة رد Make.com'+(e&&e.message?' ('+e.message+')':'')+'. الطلب البسيط غالباً وصل، فتحقق من سجل تنفيذ السيناريو في Make. وإن لم يظهر فيه شيء فتحقق من الإنترنت ومن رابط الـ Webhook.';
     }
   }
   step(4,okk?'done':'');status(okk?'تم النشر ✔':'لم يكتمل النشر');
