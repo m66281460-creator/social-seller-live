@@ -67,7 +67,8 @@ html,body{overflow-x:hidden;max-width:100%}
   <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
     <div class="font-extrabold text-lg">وكيل التاجر الاجتماعي | Social Seller Agent</div>
     <div class="flex flex-wrap items-center gap-2 text-sm">
-      <span style="background:rgba(255,255,255,.12)" class="rounded-full px-3 py-1">باقة المتاجر الصغيرة: 99 ريال/شهرياً</span>
+      <span id="planBadge" style="background:rgba(255,255,255,.12)" class="rounded-full px-3 py-1">باقة المتاجر الصغيرة: 99 ريال/شهرياً</span>
+      <button class="btn2" style="color:#1e1b4b" id="openPlans">الباقات والاشتراك</button>
       <button class="btn2" style="color:#1e1b4b" id="openSet">⚙️ إعدادات الربط التلقائي</button>
     </div>
   </div>
@@ -132,6 +133,29 @@ html,body{overflow-x:hidden;max-width:100%}
   </div>
 </main>
 
+<section id="plansView" class="hid" style="position:fixed;inset:0;z-index:45;overflow:auto;background:var(--bg);padding:max(16px,env(safe-area-inset-top)) 16px 32px">
+ <div class="max-w-5xl mx-auto">
+  <div class="flex items-center justify-between mb-5 gap-3"><h2 class="font-extrabold text-2xl" id="pvTitle">الباقات والاشتراك</h2><button class="btn2" id="pvClose">إغلاق ✕</button></div>
+  <div id="pvPlans"><div class="grid md:grid-cols-3 gap-4" id="planGrid"></div><p class="text-sm mt-4" style="color:var(--mute)">الأسعار بالريال السعودي قبل ضريبة القيمة المضافة (15%).</p></div>
+  <div id="pvCheckout" class="hid">
+   <div class="grid md:grid-cols-2 gap-5">
+    <div class="card p-5 space-y-3">
+     <h3 class="font-bold text-lg">طريقة الدفع</h3>
+     <label class="card p-3 flex items-center gap-3 cursor-pointer"><input type="radio" name="pm" value="mada" checked> مدى (mada)</label>
+     <label class="card p-3 flex items-center gap-3 cursor-pointer"><input type="radio" name="pm" value="applepay"> Apple Pay</label>
+     <label class="card p-3 flex items-center gap-3 cursor-pointer"><input type="radio" name="pm" value="card"> بطاقة ائتمانية (Visa / Mastercard)</label>
+     <label class="card p-3 flex items-center gap-3 cursor-pointer"><input type="radio" name="pm" value="bank"> تحويل بنكي / تواصل واتساب</label>
+     <p id="payNote" class="text-sm" style="color:var(--mute)"></p>
+     <a id="waBtn" class="btn2" target="_blank" rel="noopener" style="display:none;text-align:center;text-decoration:none">تواصل عبر واتساب</a>
+     <button class="btn w-full" id="payBtn">إتمام الدفع</button>
+     <button class="btn2 w-full" id="payBack">رجوع للباقات</button>
+    </div>
+    <div class="card p-5 order-first md:order-none"><h3 class="font-bold text-lg mb-3">ملخص الطلب</h3><div id="sumBody"></div></div>
+   </div>
+  </div>
+  <div id="pvReceipt" class="hid"></div>
+ </div>
+</section>
 <div class="modal" id="setModal"><div>
   <h3 class="font-extrabold text-lg mb-4">⚙️ إعدادات الربط التلقائي</h3>
   <p class="text-sm mb-4" style="color:var(--mute)">تُحفظ في متصفحك فقط (localStorage).</p>
@@ -157,7 +181,6 @@ html,body{overflow-x:hidden;max-width:100%}
 (function(){
 var $=function(i){return document.getElementById(i)};
 var S={p:null,c:null,posts:[],times:[],blob:null,b64:'',ext:'webm',busy:false,lastJson:'',vurl:''};
-var TEST_IMG='https://res.cloudinary.com/demo/image/upload/sample.jpg';
 var DEF_HOOK='https://hook.eu1.make.com/hfglvghg2bsccodqvkksjjjljy2ex23n',CLOUD_NAME='vgcfiq1a',UPLOAD_PRESET='social_seller',DEF_GEM='AQ.Ab8RN6JsFQoyhZpuZ_Z10lQRjqSacSlV4bRCdVm4k8ObMg6pjw';
 function cfg(){var s={};try{s=JSON.parse(localStorage.getItem('ssa2')||'{}')||{}}catch(e){s={}}if(s.cloud==='vgcfiqla')delete s.cloud;if(!/^https:\/\/hook\.[^\/]+\.(make|integromat)\.com\/\S+/.test(s.hook||''))s.hook=DEF_HOOK;s.cloud=s.cloud||CLOUD_NAME;s.preset=s.preset||UPLOAD_PRESET;s.gem=s.gem||DEF_GEM;return s}
 function put(o){try{localStorage.setItem('ssa2',JSON.stringify(o))}catch(e){}}
@@ -173,6 +196,51 @@ $('togJson').onclick=function(){$('resJson').classList.toggle('hid')};
 
 $('startBtn').onclick=function(){var L=$('landing');L.classList.add('out');['appHeader','appMain'].forEach(function(i){$(i).removeAttribute('inert')});setTimeout(function(){L.style.display='none';window.scrollTo(0,0)},600)};
 try{$('startBtn').focus()}catch(e){}
+function compress(im){return new Promise(function(res,rej){try{var sc=Math.min(1,1080/im.width),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);cv.toBlob(function(b){b?res(b):rej(new Error('تعذر ضغط الصورة'))},'image/jpeg',0.85)}catch(e){rej(e)}})}
+
+var PLANS=[
+ {id:'free',name:'المجانية',price:0,feat:['3 عمليات نشر شهرياً','سحب تلقائي من رابط المنتج','وصف تسويقي بالذكاء الاصطناعي']},
+ {id:'pro',name:'الاحترافية',price:99,pop:true,feat:['60 عملية نشر شهرياً','نشر تلقائي عبر Make.com','اختيار ريل أو منشور','دعم عبر البريد']},
+ {id:'adv',name:'المتقدمة',price:249,feat:['عمليات نشر غير محدودة','حسابات متعددة','أولوية في الدعم','تقارير شهرية']}
+];
+var selPlan=null,payM='mada',MLAB={mada:'مدى (mada)',applepay:'Apple Pay',card:'بطاقة ائتمانية',bank:'تحويل بنكي / واتساب'};
+function fm(n){return n.toFixed(2)}
+function curPlan(){try{return localStorage.getItem('ssa_plan')||''}catch(e){return ''}}
+function badge(){var id=curPlan(),p=PLANS.filter(function(x){return x.id===id})[0];$('planBadge').textContent=p?'باقتك: '+p.name:'باقة المتاجر الصغيرة: 99 ريال/شهرياً'}
+function pv(stage){['pvPlans','pvCheckout','pvReceipt'].forEach(function(i){$(i).classList.toggle('hid',i!==stage)});$('pvTitle').textContent=stage==='pvPlans'?'الباقات والاشتراك':stage==='pvCheckout'?'إتمام الاشتراك':'تأكيد الاشتراك';$('plansView').scrollTop=0}
+function renderPlans(){
+  $('planGrid').innerHTML=PLANS.map(function(p){var cur=curPlan()===p.id;
+    return '<div class="card p-5 flex flex-col gap-3" style="'+(p.pop?'border:2px solid var(--em)':'')+'">'+(p.pop?'<span class="tm" style="align-self:flex-start;background:var(--em);color:#022c22">الأكثر طلباً</span>':'')+'<h3 class="font-extrabold text-xl">'+p.name+'</h3><div><span class="font-extrabold" style="font-size:34px">'+(p.price?p.price:'مجاناً')+'</span>'+(p.price?' <span style="color:var(--mute)">ر.س / شهرياً</span>':'')+'</div><ul class="space-y-1 text-sm flex-1">'+p.feat.map(function(f){return '<li>✅ '+f+'</li>'}).join('')+'</ul><button class="btn" data-plan="'+p.id+'">'+(cur?'باقتك الحالية ✔':'اشترك الآن')+'</button></div>'}).join('');
+  document.querySelectorAll('[data-plan]').forEach(function(b){b.onclick=function(){choose(b.dataset.plan)}});
+}
+function money(pl){var v=Math.round(pl.price*15)/100;return {sub:pl.price,vat:v,tot:pl.price+v}}
+function payNote(){
+  var n=$('payNote'),w=$('waBtn');w.style.display='none';
+  if(payM==='bank'){n.textContent='حوّل المبلغ إلى حسابنا البنكي ثم أرسل لنا إيصال التحويل عبر واتساب ليتم تفعيل الباقة.';var m=money(selPlan);w.href='https://wa.me/?text='+encodeURIComponent('أرغب بالاشتراك في باقة '+selPlan.name+' — المبلغ شامل الضريبة '+fm(m.tot)+' ر.س');w.style.display='block'}
+  else n.textContent='سيتم توجيهك إلى بوابة الدفع الآمنة لإدخال بيانات الدفع. (وضع تجريبي: لا تُجمع بيانات بطاقات ولا يُخصم أي مبلغ فعلي حتى يُربط الموقع ببوابة دفع.)';
+}
+function choose(id){
+  selPlan=PLANS.filter(function(x){return x.id===id})[0];
+  if(!selPlan.price){finish();return}
+  var m=money(selPlan);
+  $('sumBody').innerHTML='<div class="space-y-2"><div class="flex justify-between"><span>باقة '+selPlan.name+' (شهرياً)</span><b>'+fm(m.sub)+' ر.س</b></div><div class="flex justify-between"><span>ضريبة القيمة المضافة 15%</span><b>'+fm(m.vat)+' ر.س</b></div><div class="flex justify-between pt-3 mt-2 text-lg" style="border-top:1px solid var(--line)"><span>الإجمالي</span><b style="color:var(--em)">'+fm(m.tot)+' ر.س</b></div></div>';
+  payM='mada';document.querySelector('input[name="pm"][value="mada"]').checked=true;payNote();pv('pvCheckout');
+}
+function finish(){
+  try{localStorage.setItem('ssa_plan',selPlan.id)}catch(e){}
+  badge();var m=money(selPlan),no='SSA-'+String(Date.now()).slice(-8);
+  $('pvReceipt').innerHTML='<div class="card p-6 max-w-xl mx-auto"><div class="text-center mb-4"><div style="font-size:44px">✅</div><h3 class="font-extrabold text-xl">تم تفعيل باقة '+selPlan.name+'</h3></div><div class="space-y-2 text-sm"><div class="flex justify-between"><span>رقم الإيصال</span><b dir="ltr">'+no+'</b></div><div class="flex justify-between"><span>التاريخ</span><b>'+new Date().toLocaleString('ar-SA')+'</b></div><div class="flex justify-between"><span>طريقة الدفع</span><b>'+(selPlan.price?MLAB[payM]:'—')+'</b></div><div class="flex justify-between"><span>المبلغ قبل الضريبة</span><b>'+fm(m.sub)+' ر.س</b></div><div class="flex justify-between"><span>ضريبة القيمة المضافة 15%</span><b>'+fm(m.vat)+' ر.س</b></div><div class="flex justify-between pt-3 text-lg" style="border-top:1px solid var(--line)"><span>الإجمالي</span><b style="color:var(--em)">'+fm(m.tot)+' ر.س</b></div></div><p class="text-xs mt-4" style="color:var(--mute)">إيصال تجريبي: لم يُخصم أي مبلغ فعلي، والتفعيل محفوظ على هذا المتصفح فقط.</p><button class="btn w-full mt-4" id="rcDone">العودة للأداة</button></div>';
+  $('rcDone').onclick=function(){$('plansView').classList.add('hid')};
+  pv('pvReceipt');
+}
+$('openPlans').onclick=function(){renderPlans();pv('pvPlans');$('plansView').classList.remove('hid')};
+$('pvClose').onclick=function(){$('plansView').classList.add('hid')};
+$('payBack').onclick=function(){renderPlans();pv('pvPlans')};
+$('payBtn').onclick=function(){var b=$('payBtn');b.disabled=true;b.textContent='جاري المعالجة…';setTimeout(function(){b.disabled=false;b.textContent='إتمام الدفع';finish()},900)};
+document.querySelectorAll('input[name="pm"]').forEach(function(r){r.onchange=function(){payM=r.value;payNote()}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')$('plansView').classList.add('hid')});
+badge();
+
 var tab='url';
 document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){setTab(b.dataset.tab)}});
 function setTab(t){tab=t;document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});$('tab-url').classList.toggle('hid',t!=='url');$('tab-manual').classList.toggle('hid',t!=='manual')}
@@ -180,7 +248,7 @@ function setTab(t){tab=t;document.querySelectorAll('.tab').forEach(function(b){b
 function loadImg(src,cors){return new Promise(function(res,rej){var im=new Image();if(cors)im.crossOrigin='Anonymous';var to=setTimeout(function(){rej(new Error('timeout'))},12000);im.onload=function(){clearTimeout(to);res(im)};im.onerror=function(){clearTimeout(to);rej(new Error('img'))};im.src=src})}
 var manualImgs=[];
 $('pimg').onchange=async function(e){manualImgs=[];$('prev').innerHTML='';var fs=Array.prototype.slice.call(e.target.files).slice(0,6);
-  for(var i=0;i<fs.length;i++){try{var im=await loadImg(URL.createObjectURL(fs[i]),false);im._f=fs[i];manualImgs.push(im);var w=document.createElement('div');w.style.cssText='width:100%;display:flex;gap:8px;align-items:center';var lk=document.createElement('a');lk.style.cssText='font-size:12px;word-break:break-all;color:var(--mute)';lk.dir='ltr';lk.textContent='جاري الرفع إلى Cloudinary…';var t=document.createElement('img');t.src=im.src;t.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:8px';t.alt='صورة';w.insertBefore(t,w.firstChild);w.appendChild(lk);$('prev').appendChild(w);uploadImg(im).then(function(u){lk.textContent=u||'تعذر الرفع';if(u){lk.href=u;lk.target='_blank';lk.rel='noopener'}}).catch(function(){lk.textContent='تعذر الرفع إلى Cloudinary'})}catch(x){}}};
+  for(var i=0;i<fs.length;i++){try{var im=await loadImg(URL.createObjectURL(fs[i]),false);try{im._f=await compress(im)}catch(e){im._f=fs[i]}manualImgs.push(im);var w=document.createElement('div');w.style.cssText='width:100%;display:flex;gap:8px;align-items:center';var lk=document.createElement('a');lk.style.cssText='font-size:12px;word-break:break-all;color:var(--mute)';lk.dir='ltr';lk.textContent='جاري الرفع إلى Cloudinary…';var t=document.createElement('img');t.src=im.src;t.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:8px';t.alt='صورة';w.insertBefore(t,w.firstChild);w.appendChild(lk);$('prev').appendChild(w);uploadImg(im).then(function(u){lk.textContent=u||'تعذر الرفع';if(u){lk.href=u;lk.target='_blank';lk.rel='noopener'}}).catch(function(){lk.textContent='تعذر الرفع إلى Cloudinary'})}catch(x){}}};
 
 async function tfetch(u,opt,ms){var ac=new AbortController(),t=setTimeout(function(){ac.abort()},ms||15000);try{var o=opt||{};o.signal=ac.signal;return await fetch(u,o)}finally{clearTimeout(t)}}
 async function getHTML(url){
@@ -322,7 +390,7 @@ async function uploadProductImage(){
   if(im._cu)return im._cu;
   if(im._f)return await uploadImg(im);
   var f=null;
-  try{var sc=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);f=await new Promise(function(res){cv.toBlob(res,'image/jpeg',0.9)})}catch(e){f=null}
+  try{f=await compress(im)}catch(e){f=null}
   var fd=new FormData();
   if(f)fd.append('file',f,'product.jpg');else if(im._u)fd.append('file',im._u);else throw new Error('لا توجد صورة للرفع');
   fd.append('upload_preset',cc.preset);
@@ -342,10 +410,11 @@ async function publish(silent){
     if(S.gemErr)L('⚠️ '+S.gemErr+' (استُخدم الوضع التجريبي لتوليد النص)',true);
     var l1=L('1. جاري رفع الصورة...'),imgUrl='';
     try{imgUrl=await uploadProductImage();l1.textContent='1. تم رفع الصورة إلى Cloudinary ✔'}
-    catch(e){imgUrl=TEST_IMG;l1.style.color=RED;l1.textContent='1. ❌ تعذر رفع الصورة إلى Cloudinary: '+((e&&e.message)||String(e))+' — استُخدمت صورة اختبار مؤقتة.'}
+    catch(e){imgUrl='';l1.style.color=RED;l1.textContent='1. ❌ تعذر رفع الصورة إلى Cloudinary: '+((e&&e.message)||String(e))}
+    if(!imgUrl||imgUrl.indexOf('https://')!==0){L('تم إيقاف العملية ولم يُرسل أي طلب إلى Make.com.',true);step(4,'');status('لم يكتمل النشر');btn.disabled=false;return}
     var tags=(S.c.hashtags||[]).join(' '),cap=S.c.caption||'';
     if(tags&&cap.indexOf('#')<0)cap+='\n'+tags;
-    var payload={type:$('ptype').value,image_url:imgUrl,title:S.p.name,description:S.p.desc||'',price:S.p.price||'',caption:cap};
+    var payload={type:$('ptype').value,image_url:imgUrl,title:S.p.name,price:S.p.price||'',caption:cap};
     S.lastJson=JSON.stringify(payload,null,2);
     var host='';try{host=new URL(c.hook).host}catch(e){host=c.hook}
     var l2=L('2. جاري الإرسال إلى Make ('+host+')...'),okk=false;
