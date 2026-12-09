@@ -157,8 +157,9 @@ html,body{overflow-x:hidden;max-width:100%}
 (function(){
 var $=function(i){return document.getElementById(i)};
 var S={p:null,c:null,posts:[],times:[],blob:null,b64:'',ext:'webm',busy:false,lastJson:'',vurl:''};
+var TEST_IMG='https://res.cloudinary.com/demo/image/upload/sample.jpg';
 var DEF_HOOK='https://hook.eu1.make.com/hfglvghg2bsccodqvkksjjjljy2ex23n',CLOUD_NAME='vgcfiq1a',UPLOAD_PRESET='social_seller',DEF_GEM='AQ.Ab8RN6JsFQoyhZpuZ_Z10lQRjqSacSlV4bRCdVm4k8ObMg6pjw';
-function cfg(){var s={};try{s=JSON.parse(localStorage.getItem('ssa2')||'{}')||{}}catch(e){s={}}if(s.cloud==='vgcfiqla')delete s.cloud;s.hook=s.hook||DEF_HOOK;s.cloud=s.cloud||CLOUD_NAME;s.preset=s.preset||UPLOAD_PRESET;s.gem=s.gem||DEF_GEM;return s}
+function cfg(){var s={};try{s=JSON.parse(localStorage.getItem('ssa2')||'{}')||{}}catch(e){s={}}if(s.cloud==='vgcfiqla')delete s.cloud;if(!/^https:\/\/hook\.[^\/]+\.(make|integromat)\.com\/\S+/.test(s.hook||''))s.hook=DEF_HOOK;s.cloud=s.cloud||CLOUD_NAME;s.preset=s.preset||UPLOAD_PRESET;s.gem=s.gem||DEF_GEM;return s}
 function put(o){try{localStorage.setItem('ssa2',JSON.stringify(o))}catch(e){}}
 function status(m){$('status').textContent=m}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
@@ -234,7 +235,7 @@ function local(p){
 async function gemini(p,key){
   var q='أنت خبير تسويق سعودي. أعد JSON فقط: {"headline":"","caption":"وصف ريل قصير باللهجة السعودية البيضاء","hashtags":["#.."],"features":["","",""],"posts":[{"style":"","text":""}]} مع 5 منشورات بهذا الترتيب: أسلوب القصة، عرض بيعي مباشر بالسعر، منشور تفاعلي، إبراز المميزات، حل مشكلة العميل.\nالمنتج: '+p.name+'\nالسعر: '+p.price+' ريال\nالوصف: '+p.desc;
   var r=await tfetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:q}]}],generationConfig:{responseMimeType:'application/json'}})},30000);
-  if(!r.ok)throw new Error('gem');var j=await r.json();
+  if(!r.ok){var gm='';try{var gj=await r.json();gm=(gj.error&&gj.error.message)||''}catch(e){}throw new Error('Gemini: '+(gm||('HTTP '+r.status)))}var j=await r.json();
   var o=JSON.parse(j.candidates[0].content.parts[0].text.replace(/```json|```/g,'').trim());
   if(!o.posts||o.posts.length<5||!o.caption)throw new Error('shape');
   o.posts=o.posts.slice(0,5);o.features=(o.features&&o.features.length>=3)?o.features.slice(0,3):feats(p);o.hashtags=o.hashtags||[];return o;
@@ -291,8 +292,8 @@ $('run').onclick=async function(){
     if(!p.url){status('جاري رفع الصور إلى Cloudinary…');for(var ui=0;ui<p.imgs.length;ui++){try{await uploadImg(p.imgs[ui])}catch(e){}}}
     try{await document.fonts.load('800 40px Tajawal');await document.fonts.load('700 40px Tajawal')}catch(e){}
     step(2,'run');status('جاري توليد وصف الريل والمنشورات…');
-    var key=cfg().gem,c=null;
-    if(key){try{c=await gemini(p,key)}catch(e){status('تعذر الاتصال بـ Gemini، تم استخدام الوضع التجريبي.')}}
+    S.gemErr='';var key=cfg().gem,c=null;
+    if(key){try{c=await gemini(p,key)}catch(e){S.gemErr=(e&&e.message)||'تعذر الاتصال بـ Gemini';status('⚠️ '+S.gemErr+' — تم استخدام الوضع التجريبي.')}}
     if(!c)c=local(p);
     S.c=c;step(2,'done');
     $('out').classList.remove('hid');$('ptitle').textContent=p.name;$('pmeta').textContent=(p.price?p.price+' ريال':'السعر غير محدد')+' · '+p.imgs.length+' صور';
@@ -331,36 +332,38 @@ async function uploadProductImage(){
   im._cu=j.secure_url;return im._cu;
 }
 
+function pubBox(){var b=$('pubLog');if(!b){b=document.createElement('div');b.id='pubLog';b.style.cssText='margin-top:14px;text-align:center;font-weight:700;line-height:1.9;word-break:break-all';$('upOk').parentNode.insertBefore(b,$('upOk'))}return b}
 async function publish(silent){
-  var c=cfg(),btn=$('repub'),ub=$('upOk'),title,msg,okk=false,imgUrl='';
-  btn.disabled=true;ub.classList.add('hid');
-  try{status('جاري رفع صورة المنتج إلى Cloudinary…');imgUrl=await uploadProductImage();S.upErr=''}catch(e){imgUrl='';S.upErr=(e&&e.message)||''}
-  if(!imgUrl||imgUrl.indexOf('https://res.cloudinary.com/'+c.cloud+'/')!==0){
-    step(4,'');status('لم يكتمل النشر');
-    var why='فشل رفع الصورة إلى Cloudinary'+(S.upErr?': '+S.upErr:'')+' — لم يُرسل أي شيء إلى Make.com.';
-    ub.style.background='#fecaca';ub.style.color='#7f1d1d';ub.textContent='❌ '+why;ub.classList.remove('hid');
-    $('resTitle').textContent='لم يُرسل شيء إلى Make ❌';$('resMsg').textContent=why;$('resJson').classList.add('hid');$('resModal').classList.add('open');
-    btn.disabled=false;return;
-  }
-  var tags=(S.c.hashtags||[]).join(' '),cap=S.c.caption||'';
-  if(tags&&cap.indexOf('#')<0)cap+='\n'+tags;
-  var payload={type:$('ptype').value,image_url:imgUrl,title:S.p.name,description:S.p.desc||'',price:S.p.price||'',caption:cap};
-  S.lastJson=JSON.stringify(payload,null,2);
-  $('resJson').textContent=S.lastJson;$('resJson').classList.add('hid');$('cpJson').textContent='نسخ JSON';
-  if(!c.hook){title='لا يوجد Webhook';msg='أضف رابط Make.com Webhook من إعدادات الربط التلقائي ثم أعد النشر.'}
-  else{
+  var btn=$('repub'),box=pubBox(),ub=$('upOk'),RED='#ef4444';
+  box.innerHTML='';ub.classList.add('hid');btn.disabled=true;step(4,'run');
+  function L(t,bad){var d=document.createElement('div');d.textContent=t;if(bad)d.style.color=RED;box.appendChild(d);return d}
+  try{
+    var c=cfg();
+    if(S.gemErr)L('⚠️ '+S.gemErr+' (استُخدم الوضع التجريبي لتوليد النص)',true);
+    var l1=L('1. جاري رفع الصورة...'),imgUrl='';
+    try{imgUrl=await uploadProductImage();l1.textContent='1. تم رفع الصورة إلى Cloudinary ✔'}
+    catch(e){imgUrl=TEST_IMG;l1.style.color=RED;l1.textContent='1. ❌ تعذر رفع الصورة إلى Cloudinary: '+((e&&e.message)||String(e))+' — استُخدمت صورة اختبار مؤقتة.'}
+    var tags=(S.c.hashtags||[]).join(' '),cap=S.c.caption||'';
+    if(tags&&cap.indexOf('#')<0)cap+='\n'+tags;
+    var payload={type:$('ptype').value,image_url:imgUrl,title:S.p.name,description:S.p.desc||'',price:S.p.price||'',caption:cap};
+    S.lastJson=JSON.stringify(payload,null,2);
+    var host='';try{host=new URL(c.hook).host}catch(e){host=c.hook}
+    var l2=L('2. جاري الإرسال إلى Make ('+host+')...'),okk=false;
     try{
-      var params=new URLSearchParams();Object.keys(payload).forEach(function(k){params.append(k,String(payload[k]))});var r=await fetch(c.hook,{method:'POST',body:params});
-      if(r.ok){title='تم الإرسال إلى Make.com ✅';msg='رمز الاستجابة '+r.status+'. رابط الصورة: '+imgUrl;okk=true;
-        ub.style.background='#10b981';ub.style.color='#022c22';ub.textContent='✅ تم الإرسال إلى Make.com — '+JSON.stringify(payload);ub.classList.remove('hid')}
-      else{title='رفض الـ Webhook الطلب ⚠️';msg='رمز الاستجابة: '+r.status+'. تحقق من الرابط وسيناريو Make.'}
+      var params=new URLSearchParams();Object.keys(payload).forEach(function(k){params.append(k,String(payload[k]))});
+      var r=await fetch(c.hook,{method:'POST',body:params});
+      if(r.ok){l2.textContent='2. تم إرسال الطلب إلى Make ✔ (رمز الاستجابة '+r.status+')';okk=true}
+      else{var tx='';try{tx=(await r.text()).slice(0,200)}catch(e){}l2.style.color=RED;l2.textContent='2. ❌ رد Make برمز '+r.status+(tx?': '+tx:'')}
     }catch(e){
-      title='تعذر الإرسال ❌';msg='لم يصل الطلب إلى Make.com'+(e&&e.message?' ('+e.message+')':'')+'. غالباً بسبب عدم قراءة المتصفح لرد Make (CORS) رغم وصول الطلب، أو انقطاع الإنترنت، أو رابط Webhook غير صحيح.';
-      ub.style.background='#fecaca';ub.style.color='#7f1d1d';ub.textContent='❌ '+msg;ub.classList.remove('hid');
+      l2.style.color=RED;l2.textContent='2. ❌ '+((e&&e.message)||String(e))+' — قد يكون الطلب وصل رغم ذلك (المتصفح يمنع قراءة رد Make بسبب CORS)، فتحقق من سجل التنفيذ في Make.';
     }
-  }
-  step(4,okk?'done':'');status(okk?'تم النشر ✔':'لم يكتمل النشر');
-  $('resTitle').textContent=title;$('resMsg').textContent=msg;$('resModal').classList.add('open');btn.disabled=false;
+    if(okk){
+      var l3=L('3. تم الإرسال بنجاح ✅');l3.style.color='#10b981';
+      ub.style.background='#10b981';ub.style.color='#022c22';ub.textContent='✅ القيم المرسلة: '+JSON.stringify(payload);ub.classList.remove('hid');
+      step(4,'done');status('تم النشر ✔');
+    }else{step(4,'');status('لم يكتمل النشر')}
+  }catch(e){L('❌ خطأ غير متوقع: '+((e&&e.message)||String(e)),true);step(4,'');status('لم يكتمل النشر')}
+  btn.disabled=false;
 }
 })();
 </script>
