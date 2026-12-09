@@ -53,7 +53,6 @@ html,body{overflow-x:hidden;max-width:100%}
 </style>
 </head>
 <body>
-<div id="ver" dir="ltr" style="position:fixed;top:max(6px,env(safe-area-inset-top));left:8px;z-index:60;font-size:11px;color:#fff;background:rgba(0,0,0,.4);padding:1px 7px;border-radius:6px">v4</div>
 <section id="landing" aria-label="الصفحة الرئيسية">
   <div class="rise flex items-center gap-3 mb-10" style="animation-delay:.05s">
     <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" fill="none"><path d="M9 14h17l1.6 16H7.4z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 14v-2.5a4 4 0 0 1 8 0V14" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M32 5l1.7 3.6L37.3 10.3 33.7 12 32 15.6 30.3 12 26.7 10.3 30.3 8.6z" fill="#34d399"/></svg>
@@ -95,6 +94,7 @@ html,body{overflow-x:hidden;max-width:100%}
       </div>
       <div class="mt-5 flex items-center gap-4 flex-wrap">
         <button class="btn" id="run">بدء السحب والنشر التلقائي ⚡</button>
+        <label class="flex items-center gap-2">نوع النشر: <select id="ptype" class="inp" style="width:auto"><option value="reel">ريل</option><option value="post">منشور</option></select></label>
         <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="auto"> وضع التشغيل الآلي الكامل (Auto-Pilot)</label>
         <span id="status" class="text-sm" style="color:var(--mute)"></span>
       </div>
@@ -104,8 +104,8 @@ html,body{overflow-x:hidden;max-width:100%}
   <section class="card p-4"><div class="flex flex-wrap gap-2" id="pipe">
     <div class="step" data-s="1">① سحب الصور والبيانات من الرابط</div>
     <div class="step" data-s="2">② توليد وصف الريل</div>
-    <div class="step" data-s="3">③ مونتاج فيديو 10 ثوانٍ</div>
-    <div class="step" data-s="4">④ الرفع والنشر التلقائي في الحساب</div>
+    <div class="step" data-s="3">③ تجهيز صورة المنتج</div>
+    <div class="step" data-s="4">④ رفع الصورة والنشر التلقائي</div>
   </div></section>
 
   <div id="out" class="hid space-y-6">
@@ -113,24 +113,21 @@ html,body{overflow-x:hidden;max-width:100%}
       <h2 class="font-extrabold text-lg mb-1 text-center" id="ptitle"></h2>
       <div id="pmeta" class="text-center mb-3" style="color:var(--mute)"></div>
       <div class="flex justify-center">
-        <div style="width:300px;max-width:100%;aspect-ratio:9/16;background:#000;border-radius:14px;overflow:hidden;position:relative">
+        <div style="width:300px;max-width:100%;aspect-ratio:9/16;background:#000;border-radius:14px;overflow:hidden">
           <canvas id="reel" width="720" height="1280" style="width:100%;height:100%"></canvas>
-          <video id="vid" controls playsinline class="hid" style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>
         </div>
       </div>
       <div class="flex gap-2 mt-4 flex-wrap justify-center items-center">
-        <button class="btn" id="dlVid" disabled>تحميل فيديو الـ Reel 📥</button>
-        <button class="btn" id="repub" disabled>إعادة النشر الفوري 🔁</button>
-        <button class="btn2" id="reRec">إعادة المونتاج</button>
-        <span id="recSt" class="text-sm" style="color:var(--mute)"></span>
+        <button class="btn" id="repub">اعتماد ونشر ✅</button>
+        <span id="recSt" class="text-sm" style="color:var(--mute)">اختر الصورة الأنسب من الصور المصغّرة أدناه</span>
       </div>
       <div id="gal" class="flex gap-2 flex-wrap justify-center mt-4"></div>
       <div id="upOk" class="hid mt-4 rounded-lg p-3 text-center font-bold" style="background:#10b981;color:#022c22;word-break:break-all" role="status"></div>
     </section>
     <section class="card p-5">
-      <h2 class="font-extrabold text-lg mb-3">وصف الريل والمنشورات (قابلة للتعديل)</h2>
+      <h2 class="font-extrabold text-lg mb-3">وصف النشر (قابل للتعديل)</h2>
       <textarea id="cap" rows="4" class="inp mb-4"></textarea>
-      <div id="posts" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      
     </section>
   </div>
 </main>
@@ -248,83 +245,22 @@ function wrap(x,t,mw){var w=t.split(' '),l=[],c='';w.forEach(function(k){var tt=
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 function pill(x,cx,cy,w,h,col,txt,font,tc){x.fillStyle=col;rr(x,cx-w/2,cy-h/2,w,h,h/2);x.fill();x.fillStyle=tc;x.font=font;x.fillText(txt,cx,cy+2)}
 
-function drawReel(x,t){
-  var W=720,H=1280,I=S.p.imgs,n=I.length,seg=10/n,i=Math.min(n-1,Math.floor(t/seg)),u=(t-i*seg)/seg,dir=i%2?1:-1;
-  x.globalAlpha=1;x.fillStyle='#1e1b4b';x.fillRect(0,0,W,H);
-  if(i>0&&u*seg<.6){cover(x,I[i-1],W,H,1.05+.2,(-dir)*(.5)*70)}
-  x.globalAlpha=(i>0&&u*seg<.6)?(u*seg)/.6:1;cover(x,I[i],W,H,1.05+.2*u,dir*(u-.5)*70);x.globalAlpha=1;
-  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(30,27,75,.6)');g.addColorStop(.4,'rgba(30,27,75,0)');g.addColorStop(1,'rgba(30,27,75,.92)');x.fillStyle=g;x.fillRect(0,0,W,H);
+function drawPoster(){
+  var x=$('reel').getContext('2d'),W=720,H=1280,p=S.p,im=p.imgs[p.sel||0];
+  x.globalAlpha=1;x.fillStyle='#1e1b4b';x.fillRect(0,0,W,H);cover(x,im,W,H,1);
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(30,27,75,.35)');g.addColorStop(.5,'rgba(30,27,75,0)');g.addColorStop(1,'rgba(30,27,75,.92)');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
-  function fade(a,b){if(t<a||t>b)return 0;return Math.min(1,(t-a)/.4,(b-t)/.4)}
-  var a1=fade(0,3.6),a2=fade(3.8,7.6),a3=fade(7.8,10.1);
-  if(a1>0){x.globalAlpha=a1;var by=900+(1-a1)*40;pill(x,W/2,by,330,86,'#10b981','وصل حديثاً ✨','800 46px Tajawal, sans-serif','#fff');x.fillStyle='#fff';x.font='800 64px Tajawal, sans-serif';wrap(x,S.p.name,W-100).slice(0,3).forEach(function(s,k){x.fillText(s,W/2,by+100+k*78)})}
-  if(a2>0){x.globalAlpha=1;x.font='700 40px Tajawal, sans-serif';S.c.features.forEach(function(f,k){var p=Math.max(0,Math.min(1,(t-3.9-k*.5)/.5));if(p<=0)return;x.globalAlpha=Math.min(p,a2);var off=(1-p)*160;pill(x,W/2+off,880+k*116,W-120,92,'rgba(255,255,255,.94)','✅  '+f.slice(0,34),'700 38px Tajawal, sans-serif','#1e1b4b')})}
-  if(a3>0){x.globalAlpha=a3;var sc=1+.04*Math.sin(t*6);x.save();x.translate(W/2,860);x.scale(sc,sc);pill(x,0,0,460,130,'#fbbf24',(S.p.price||'—')+' ريال','800 72px Tajawal, sans-serif','#1e1b4b');x.restore();pill(x,W/2,1020,620,100,'#10b981','اطلب الآن من الرابط في البايو 🛒','800 38px Tajawal, sans-serif','#fff')}
-  x.globalAlpha=1;x.fillStyle='#10b981';x.fillRect(0,H-10,W*(Math.min(t,10)/10),10);
+  x.fillStyle='#fff';x.font='800 60px Tajawal, sans-serif';
+  var by=(p.price?900:960);wrap(x,p.name,W-100).slice(0,3).forEach(function(t,k){x.fillText(t,W/2,by+k*74)});
+  if(p.price)pill(x,W/2,1150,420,110,'#fbbf24',p.price+' ريال','800 64px Tajawal, sans-serif','#1e1b4b');
 }
-
-var AC=null;function getAC(){if(!AC||AC.state==='closed'){AC=new (window.AudioContext||window.webkitAudioContext)()}if(AC.resume)AC.resume();return AC}
-function record(){
-  return new Promise(function(resolve){
-    var c=$('reel'),x=c.getContext('2d');
-    $('vid').classList.add('hid');$('upOk').classList.add('hid');$('dlVid').disabled=true;$('repub').disabled=true;S.blob=null;S.vurl='';S.fv='';
-    if(!window.MediaRecorder||!c.captureStream){$('recSt').textContent='المتصفح لا يدعم تسجيل الفيديو';drawReel(x,2);resolve(false);return}
-    var types=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],mt='';
-    for(var q=0;q<types.length;q++){try{if(MediaRecorder.isTypeSupported(types[q])){mt=types[q];break}}catch(e){}}
-    var plans=[{a:true,m:mt,ts:true},{a:false,m:mt,ts:false},{a:false,m:'',ts:false}],pi=0;
-    function attempt(){
-      if(pi>=plans.length){drawReel(x,2);$('recSt').textContent='تعذر تسجيل الفيديو على هذا الجهاز';resolve(false);return}
-      var pl=plans[pi++],stream=null,rec=null,chunks=[],done=false,st=0;
-      function fail(){if(done)return;done=true;try{if(rec&&rec.state!=='inactive'){rec.onstop=null;rec.stop()}}catch(e){}try{if(stream)stream.getTracks().forEach(function(t){t.stop()})}catch(e){}attempt()}
-      try{
-        stream=c.captureStream(30);
-        if(pl.a){
-          try{
-            var ac=getAC(),dest=ac.createMediaStreamDestination(),mg=ac.createGain();mg.gain.value=.5;mg.connect(dest);
-            var ch=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]],t0=ac.currentTime+.05;
-            for(var k=0;k<5;k++){ch[k%4].forEach(function(f){var o=ac.createOscillator(),gn=ac.createGain();o.type='triangle';o.frequency.value=f;gn.gain.setValueAtTime(0,t0+k*2);gn.gain.linearRampToValueAtTime(.06,t0+k*2+.4);gn.gain.linearRampToValueAtTime(0,t0+k*2+2);o.connect(gn);gn.connect(mg);o.start(t0+k*2);o.stop(t0+k*2+2.05)})}
-            for(var b=0;b<20;b++){var o2=ac.createOscillator(),g2=ac.createGain();o2.type='sine';o2.frequency.value=b%2?523.3:659.3;g2.gain.setValueAtTime(0,t0+b*.5);g2.gain.linearRampToValueAtTime(.05,t0+b*.5+.03);g2.gain.exponentialRampToValueAtTime(.001,t0+b*.5+.4);o2.connect(g2);g2.connect(mg);o2.start(t0+b*.5);o2.stop(t0+b*.5+.45)}
-            dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr)});
-          }catch(e){}
-        }
-        rec=pl.m?new MediaRecorder(stream,{mimeType:pl.m}):new MediaRecorder(stream);
-      }catch(e){fail();return}
-      rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
-      rec.onerror=function(){fail()};
-      rec.onstop=function(){
-        if(done)return;
-        var mime=rec.mimeType||pl.m||'';
-        var bl=new Blob(chunks,{type:mime||'video/mp4'});
-        if(bl.size<2000){fail();return}
-        done=true;S.ext=mime.indexOf('mp4')>-1?'mp4':'webm';S.blob=bl;
-        var v=$('vid');v.src=URL.createObjectURL(bl);v.classList.remove('hid');
-        var fr=new FileReader();fr.onloadend=function(){S.b64=fr.result;$('dlVid').disabled=false;$('repub').disabled=false;$('recSt').textContent='الفيديو جاهز ✔';resolve(true)};fr.readAsDataURL(bl);
-      };
-      try{if(pl.ts)rec.start(500);else rec.start()}catch(e){fail();return}
-      st=performance.now();
-      (function loop(){
-        if(done)return;
-        var t=(performance.now()-st)/1000;
-        if(pl.ts&&t>2.5&&chunks.length===0){fail();return}
-        if(t>=10){drawReel(x,10);try{rec.requestData()}catch(e){}try{rec.stop()}catch(e){fail()}return}
-        drawReel(x,t);$('recSt').textContent='جاري المونتاج… '+Math.ceil(10-t)+' ث';requestAnimationFrame(loop);
-      })();
-    }
-    attempt();
-  });
-}
-
 function slots(){var b=new Date();b.setDate(b.getDate()+1);b.setHours(9,0,0,0);return [0,5,26,31,50].map(function(h,i){return new Date(b.getTime()+h*3600000+(Math.floor(Math.random()*40)+i*3)*60000)})}
 function fmt(d){return d.toLocaleString('ar-SA',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-function renderPosts(){
-  $('posts').innerHTML=S.posts.map(function(p,i){return '<div class="card p-4 flex flex-col gap-2"><div class="flex justify-between items-center"><b>'+(i+1)+'. '+esc(p.style)+'</b><span class="tm">🕒 '+fmt(S.times[i])+'</span></div><textarea class="inp" rows="6" data-i="'+i+'">'+esc(p.text)+'</textarea></div>'}).join('');
-  document.querySelectorAll('#posts textarea').forEach(function(t){t.oninput=function(){S.posts[+t.dataset.i].text=t.value}});
-  $('cap').value=S.c.caption;$('cap').oninput=function(){S.c.caption=$('cap').value};
-}
+function renderPosts(){$('cap').value=S.c.caption;$('cap').oninput=function(){S.c.caption=$('cap').value}}
 function renderGallery(){
   var g=$('gal'),L=S.p.imgs;g.innerHTML='';
-  L.forEach(function(im,i){var t=document.createElement('img');t.src=im.src;t.alt='صورة '+(i+1);t.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:8px;border:3px solid #10b981';g.appendChild(t)});var lk2=document.createElement('div');lk2.style.cssText='width:100%;text-align:center;font-size:12px;color:var(--mute);word-break:break-all';lk2.dir='ltr';L.forEach(function(m){if(m._cu){var d1=document.createElement('div');d1.textContent=m._cu;lk2.appendChild(d1)}});g.appendChild(lk2);
+  L.forEach(function(im,i){var t=document.createElement('img');t.src=im.src;t.alt='صورة '+(i+1);t.title='اختر هذه الصورة';t.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:8px;cursor:pointer;border:3px solid '+(i===(S.p.sel||0)?'#10b981':'transparent');t.onclick=function(){S.p.sel=i;drawPoster();renderGallery()};g.appendChild(t)});
 }
 
 function step(n,s){var e=document.querySelector('.step[data-s="'+n+'"]');e.classList.remove('run','done');if(s)e.classList.add(s)}
@@ -347,7 +283,7 @@ async function getProduct(){
   return {name:n,price:$('pprice').value.trim(),desc:$('pdesc').value.trim(),imgs:manualImgs.slice(),url:null};
 }
 
-$('run').onclick=async function(){try{getAC()}catch(e){}
+$('run').onclick=async function(){
   if(S.busy)return;S.busy=true;$('run').disabled=true;for(var i=1;i<=4;i++)step(i,'');$('out').classList.add('hid');
   try{
     step(1,'run');var p=await getProduct();if(!p){step(1,'');return}
@@ -358,47 +294,20 @@ $('run').onclick=async function(){try{getAC()}catch(e){}
     var key=cfg().gem,c=null;
     if(key){try{c=await gemini(p,key)}catch(e){status('تعذر الاتصال بـ Gemini، تم استخدام الوضع التجريبي.')}}
     if(!c)c=local(p);
-    S.c=c;S.posts=c.posts.map(function(q){return {style:q.style,text:q.text}});S.times=slots();step(2,'done');
+    S.c=c;step(2,'done');
     $('out').classList.remove('hid');$('ptitle').textContent=p.name;$('pmeta').textContent=(p.price?p.price+' ريال':'السعر غير محدد')+' · '+p.imgs.length+' صور';
     renderPosts();renderGallery();$('out').scrollIntoView({behavior:'smooth'});
-    step(3,'run');status('جاري مونتاج الريل (10 ثوانٍ)…');
-    var ok=await record();if(!ok){status('تعذر تسجيل الفيديو على هذا الجهاز، سيُنشأ فيديو من لقطة ثابتة.');$('repub').disabled=false}
-    step(3,'done');
+    step(3,'run');drawPoster();await sleep(300);step(3,'done');
     if($('auto').checked&&cfg().hook){step(4,'run');status('Auto-Pilot: جاري الرفع والنشر…');await publish(true)}
-    else{status('الريل جاهز. اضغط "إعادة النشر الفوري" للنشر، أو فعّل Auto-Pilot.')}
+    else{status('الصورة جاهزة. اضغط "اعتماد ونشر" أو فعّل Auto-Pilot.')}
   }catch(e){status('حدث خطأ غير متوقع: '+(e.message||e))}
   finally{S.busy=false;$('run').disabled=false}
 };
-$('reRec').onclick=function(){try{getAC()}catch(e){}if(!S.p||S.busy)return;S.busy=true;record().then(function(){S.busy=false})};
 $('repub').onclick=function(){if(!S.p||S.busy)return;S.busy=true;step(4,'run');publish(false).then(function(){S.busy=false})};
-$('dlVid').onclick=function(){if(!S.blob)return;var a=document.createElement('a');a.href=URL.createObjectURL(S.blob);a.download='social-seller-reel.'+S.ext;document.body.appendChild(a);a.click();a.remove()};
 $('cpJson').onclick=function(){var b=$('cpJson');var done=function(){b.textContent='تم النسخ ✔'};
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(S.lastJson).then(done,fb)}else fb();
   function fb(){var a=document.createElement('textarea');a.value=S.lastJson;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()}};
 
-async function getVideoUrl(){
-  if(S.blob&&S.blob.size>2000){
-    try{var u=await upload();if(u){S.vsrc='recorded';return u}}catch(e){S.upErr=(e&&e.message)||''}
-  }
-  S.vsrc='image_zoompan';
-  return await imageVideoUrl();
-}
-async function imageVideoUrl(){
-  if(S.fv)return S.fv;
-  var cc=cfg(),cn=cc.cloud,src=null;
-  try{var cv=document.createElement('canvas');cv.width=720;cv.height=1280;drawReel(cv.getContext('2d'),9);src=cv.toDataURL('image/jpeg',0.9)}catch(e){src=null}
-  var im0=S.p.imgs[0],fd=new FormData();
-  if(src)fd.append('file',src);
-  else if(im0&&im0._f)fd.append('file',im0._f,im0._f.name||'product.jpg');
-  else if(im0&&im0._u)fd.append('file',im0._u);
-  else throw new Error('لا توجد صورة لإنشاء الفيديو');
-  fd.append('upload_preset',cc.preset);
-  var r=await tfetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(cn)+'/image/upload',{method:'POST',body:fd},60000);
-  if(!r.ok){var em='';try{var ej=await r.json();em=(ej.error&&ej.error.message)||''}catch(e){}throw new Error(em||('HTTP '+r.status))}
-  var j=await r.json();if(!j.public_id)throw new Error('لم يرجع Cloudinary معرّف الصورة');
-  S.fv='https://res.cloudinary.com/'+cn+'/image/upload/c_fill,w_720,h_1280/e_zoompan:mode_ztr;maxzoom_1.3;du_10;fps_30/'+j.public_id+'.mp4';
-  return S.fv;
-}
 async function uploadImg(im){
   if(im._cu)return im._cu;
   var cn=cfg().cloud;if(!im._f)return '';
@@ -406,42 +315,52 @@ async function uploadImg(im){
   var r=await tfetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(cn)+'/image/upload',{method:'POST',body:fd},60000);
   if(!r.ok)throw new Error('cld');var j=await r.json();im._cu=j.secure_url||'';return im._cu;
 }
-async function upload(){
-  var cc=cfg(),cn=cc.cloud,pr=cc.preset;if(!S.blob)return '';
-  if(S.vurl)return S.vurl;
-  var fd=new FormData();fd.append('file',new Blob([S.blob],{type:S.blob.type||'video/webm'}),'reel.webm');fd.append('upload_preset',pr);
-  var r=await tfetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(cn)+'/video/upload',{method:'POST',body:fd},120000);
-  if(!r.ok){var em='';try{var ej=await r.json();em=(ej.error&&ej.error.message)||''}catch(e){}throw new Error(em||('HTTP '+r.status))}var j=await r.json();if(!j.secure_url)throw new Error('لم يرجع Cloudinary رابطاً صالحاً');S.vurl=j.secure_url.replace(/\.[a-z0-9]+$/i,'.mp4');return S.vurl;
+
+async function uploadProductImage(){
+  var cc=cfg(),im=S.p.imgs[S.p.sel||0];
+  if(im._cu)return im._cu;
+  if(im._f)return await uploadImg(im);
+  var f=null;
+  try{var sc=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);f=await new Promise(function(res){cv.toBlob(res,'image/jpeg',0.9)})}catch(e){f=null}
+  var fd=new FormData();
+  if(f)fd.append('file',f,'product.jpg');else if(im._u)fd.append('file',im._u);else throw new Error('لا توجد صورة للرفع');
+  fd.append('upload_preset',cc.preset);
+  var r=await tfetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(cc.cloud)+'/image/upload',{method:'POST',body:fd},60000);
+  if(!r.ok){var em='';try{var ej=await r.json();em=(ej.error&&ej.error.message)||''}catch(e){}throw new Error(em||('HTTP '+r.status))}
+  var j=await r.json();if(!j.secure_url)throw new Error('لم يرجع Cloudinary رابطاً صالحاً');
+  im._cu=j.secure_url;return im._cu;
 }
 
 async function publish(silent){
-  var c=cfg(),title,msg,okk=false;
-  var vu='';
-  try{status('جاري رفع الفيديو إلى Cloudinary…');vu=await getVideoUrl();S.upErr=''}catch(e){vu='';S.upErr=(e&&e.message)||''}if(!vu){status('تعذر رفع الفيديو إلى Cloudinary، لن تُرسل البيانات إلى Make.'+(S.upErr?' السبب: '+S.upErr:''));var fb=$('upOk');fb.style.background='#fecaca';fb.style.color='#7f1d1d';fb.textContent='❌ فشل رفع الفيديو إلى Cloudinary'+(S.upErr?': '+S.upErr:'')+' — لم تُرسل البيانات إلى Make.';fb.classList.remove('hid')}else{var ub=$('upOk');ub.style.background='#10b981';ub.style.color='#022c22';ub.textContent='✅ تم رفع الفيديو إلى Cloudinary بنجاح (MP4): '+vu+(S.vsrc==='image_zoompan'?' — تعذر تسجيل الفيديو على هذا الجهاز فأُنشئ الفيديو من لقطة ثابتة':'');ub.classList.remove('hid');status('تم رفع الفيديو ✔')}
-  if(!vu||vu.indexOf('https://res.cloudinary.com/'+cfg().cloud+'/')!==0||!/\.mp4$/.test(vu)){step(4,'');status('لم يكتمل النشر');$('resTitle').textContent='لم تُرسل أي بيانات إلى Make ❌';$('resMsg').textContent='فشل رفع الفيديو'+(S.upErr?': '+S.upErr:'')+'. لم تُرسل البيانات إلى Make.com لأن رابط الفيديو غير متوفر. أعد المحاولة.';$('resJson').classList.add('hid');$('resModal').classList.add('open');return}if(false){step(4,'');status('لم يكتمل النشر');$('resTitle').textContent='تعذر رفع الفيديو إلى Cloudinary ❌';$('resMsg').textContent='يُرسل الريل إلى Make برابط الفيديو فقط. أضف Cloud Name وUpload Preset (غير موقّع) من الإعدادات وتأكد من الاتصال ثم أعد النشر.';$('resJson').classList.add('hid');$('resModal').classList.add('open');return}
-  var imgUrls=[];status('جاري رفع صور المنتج إلى Cloudinary…');
-  for(var ii=0;ii<S.p.imgs.length;ii++){var im0=S.p.imgs[ii],u0=im0._cu||im0._u||'';if(!u0){try{u0=await uploadImg(im0)}catch(e){u0=''}}if(u0)imgUrls.push(u0)}
-  var payload={schema_version:'2.0',generated_at:new Date().toISOString(),
-    product:{title:S.p.name,price_sar:S.p.price,description:S.p.desc,source_url:S.p.url},
-    reel:{caption:S.c.caption,hashtags:S.c.hashtags,duration_sec:10,aspect:'9:16',size:'720x1280',format:S.ext,video_url:vu||null,video_source:S.vsrc||'recorded',video_upload_failed:!vu},
-    images:imgUrls,
-    posts:S.posts.map(function(p,i){return {order:i+1,style:p.style,text:p.text,schedule_at:S.times[i].toISOString()}})};
+  var c=cfg(),btn=$('repub'),ub=$('upOk'),title,msg,okk=false,imgUrl='';
+  btn.disabled=true;ub.classList.add('hid');
+  try{status('جاري رفع صورة المنتج إلى Cloudinary…');imgUrl=await uploadProductImage();S.upErr=''}catch(e){imgUrl='';S.upErr=(e&&e.message)||''}
+  if(!imgUrl||imgUrl.indexOf('https://res.cloudinary.com/'+c.cloud+'/')!==0){
+    step(4,'');status('لم يكتمل النشر');
+    var why='فشل رفع الصورة إلى Cloudinary'+(S.upErr?': '+S.upErr:'')+' — لم يُرسل أي شيء إلى Make.com.';
+    ub.style.background='#fecaca';ub.style.color='#7f1d1d';ub.textContent='❌ '+why;ub.classList.remove('hid');
+    $('resTitle').textContent='لم يُرسل شيء إلى Make ❌';$('resMsg').textContent=why;$('resJson').classList.add('hid');$('resModal').classList.add('open');
+    btn.disabled=false;return;
+  }
+  var tags=(S.c.hashtags||[]).join(' '),cap=S.c.caption||'';
+  if(tags&&cap.indexOf('#')<0)cap+='\n'+tags;
+  var payload={type:$('ptype').value,image_url:imgUrl,title:S.p.name,description:S.p.desc||'',price:S.p.price||'',caption:cap};
   S.lastJson=JSON.stringify(payload,null,2);
-  var show=S.lastJson;
-  $('resJson').textContent=show.length>6000?show.slice(0,6000)+'\n…':show;$('resJson').classList.add('hid');$('cpJson').textContent='نسخ JSON';
-  if(!c.hook){title='لا يوجد Webhook';msg='أضف رابط Make.com Webhook من إعدادات الربط التلقائي ثم أعد النشر. حزمة JSON جاهزة للنسخ.'}
+  $('resJson').textContent=S.lastJson;$('resJson').classList.add('hid');$('cpJson').textContent='نسخ JSON';
+  if(!c.hook){title='لا يوجد Webhook';msg='أضف رابط Make.com Webhook من إعدادات الربط التلقائي ثم أعد النشر.'}
   else{
     try{
-      var bodyData=new URLSearchParams();var sentText=JSON.stringify({reel:{video_url:vu,caption:S.c.caption||''}});bodyData.append('value',sentText);
-      var r=await fetch(c.hook,{method:'POST',body:bodyData});
-      if(r.ok){title='تم إرسال الريل للنشر ✅';msg='استلم Make.com الطلب (رمز '+r.status+').\nالنص المرسل:\n'+sentText;okk=true;var gb=$('upOk');gb.style.background='#10b981';gb.style.color='#022c22';gb.textContent='✅ تم الإرسال إلى Make.com — النص المرسل: '+sentText;gb.classList.remove('hid')}
+      var params=new URLSearchParams();Object.keys(payload).forEach(function(k){params.append(k,String(payload[k]))});var r=await fetch(c.hook,{method:'POST',body:params});
+      if(r.ok){title='تم الإرسال إلى Make.com ✅';msg='رمز الاستجابة '+r.status+'. رابط الصورة: '+imgUrl;okk=true;
+        ub.style.background='#10b981';ub.style.color='#022c22';ub.textContent='✅ تم الإرسال إلى Make.com — '+JSON.stringify(payload);ub.classList.remove('hid')}
       else{title='رفض الـ Webhook الطلب ⚠️';msg='رمز الاستجابة: '+r.status+'. تحقق من الرابط وسيناريو Make.'}
     }catch(e){
-      title='أُرسل الطلب ولم يؤكد المتصفح الاستلام ⚠️';msg='النص المرسل: '+sentText+'\nلم يستطع المتصفح قراءة رد Make.com'+(e&&e.message?' ('+e.message+')':'')+'. الطلب البسيط غالباً وصل، فتحقق من سجل تنفيذ السيناريو في Make. وإن لم يظهر فيه شيء فتحقق من الإنترنت ومن رابط الـ Webhook.';
+      title='تعذر الإرسال ❌';msg='لم يصل الطلب إلى Make.com'+(e&&e.message?' ('+e.message+')':'')+'. غالباً بسبب عدم قراءة المتصفح لرد Make (CORS) رغم وصول الطلب، أو انقطاع الإنترنت، أو رابط Webhook غير صحيح.';
+      ub.style.background='#fecaca';ub.style.color='#7f1d1d';ub.textContent='❌ '+msg;ub.classList.remove('hid');
     }
   }
   step(4,okk?'done':'');status(okk?'تم النشر ✔':'لم يكتمل النشر');
-  $('resTitle').textContent=title;$('resMsg').textContent=msg;$('resModal').classList.add('open');
+  $('resTitle').textContent=title;$('resMsg').textContent=msg;$('resModal').classList.add('open');btn.disabled=false;
 }
 })();
 </script>
