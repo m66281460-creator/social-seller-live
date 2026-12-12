@@ -180,8 +180,8 @@ html,body{overflow-x:hidden;max-width:100%}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var S={p:null,c:null,posts:[],times:[],blob:null,b64:'',ext:'webm',busy:false,lastJson:'',vurl:''};
-var DEF_HOOK='https://hook.eu1.make.com/hfglvghg2bsccodqvkksjjjljy2ex23n',CLOUD_NAME='vgcfiq1a',UPLOAD_PRESET='social_seller',DEF_GEM='AQ.Ab8RN6JsFQoyhZpuZ_Z10lQRjqSacSlV4bRCdVm4k8ObMg6pjw';
+var S={p:null,c:null,posts:[],times:[],blob:null,b64:'',ext:'webm',busy:false,gen:false,media:null,lastJson:'',vurl:''};
+var DEF_HOOK='https://hook.eu1.make.com/hfglvghg2bsccodqvkksjjjljy2ex23n',CLOUD_NAME='vgcfiq1a',UPLOAD_PRESET='social_seller',DEF_GEM='';
 function cfg(){var s={};try{s=JSON.parse(localStorage.getItem('ssa2')||'{}')||{}}catch(e){s={}}if(s.cloud==='vgcfiqla')delete s.cloud;if(!/^https:\/\/hook\.[^\/]+\.(make|integromat)\.com\/\S+/.test(s.hook||''))s.hook=DEF_HOOK;s.cloud=s.cloud||CLOUD_NAME;s.preset=s.preset||UPLOAD_PRESET;s.gem=s.gem||DEF_GEM;return s}
 function put(o){try{localStorage.setItem('ssa2',JSON.stringify(o))}catch(e){}}
 function status(m){$('status').textContent=m}
@@ -315,13 +315,112 @@ function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);
 function pill(x,cx,cy,w,h,col,txt,font,tc){x.fillStyle=col;rr(x,cx-w/2,cy-h/2,w,h,h/2);x.fill();x.fillStyle=tc;x.font=font;x.fillText(txt,cx,cy+2)}
 
 function drawPoster(){
-  var x=$('reel').getContext('2d'),W=720,H=1280,p=S.p,im=p.imgs[p.sel||0];
+  var x=$('reel').getContext('2d'),W=1080,H=1080,p=S.p,im=p.imgs[p.sel||0];
+  x.save();
   x.globalAlpha=1;x.fillStyle='#1e1b4b';x.fillRect(0,0,W,H);cover(x,im,W,H,1);
-  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(30,27,75,.35)');g.addColorStop(.5,'rgba(30,27,75,0)');g.addColorStop(1,'rgba(30,27,75,.92)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(30,27,75,.30)');g.addColorStop(.45,'rgba(30,27,75,0)');g.addColorStop(1,'rgba(30,27,75,.94)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=4;rr(x,28,28,W-56,H-56,40);x.stroke();
   x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
-  x.fillStyle='#fff';x.font='800 60px Tajawal, sans-serif';
-  var by=(p.price?900:960);wrap(x,p.name,W-100).slice(0,3).forEach(function(t,k){x.fillText(t,W/2,by+k*74)});
-  if(p.price)pill(x,W/2,1150,420,110,'#fbbf24',p.price+' ريال','800 64px Tajawal, sans-serif','#1e1b4b');
+  x.fillStyle='#fff';x.font='800 76px Tajawal, sans-serif';
+  var L=wrap(x,p.name,W-160).slice(0,3),lh=92,last=p.price?815:930,first=last-(L.length-1)*lh;
+  L.forEach(function(t,k){x.fillText(t,W/2,first+k*lh)});
+  if(p.price)pill(x,W/2,975,500,124,'#fbbf24',p.price+' ريال','800 70px Tajawal, sans-serif','#1e1b4b');
+  x.restore();
+}
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function eoc(t){return 1-Math.pow(1-t,3)}
+function eob(t){var c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)}
+function c01(v){return Math.max(0,Math.min(1,v))}
+function drawReelFrame(t){
+  var x=$('reel').getContext('2d'),W=1080,H=1920,D=6,p=S.p,im=p.imgs[p.sel||0];
+  x.save();
+  x.globalAlpha=1;x.fillStyle='#1e1b4b';x.fillRect(0,0,W,H);
+  cover(x,im,W,H,1+.2*ease(c01(t/D)));
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(30,27,75,.35)');g.addColorStop(.5,'rgba(30,27,75,0)');g.addColorStop(1,'rgba(30,27,75,.93)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+  var a=eoc(c01((t-.6)/1));
+  if(a>0){
+    x.save();x.globalAlpha=a;x.fillStyle='#fff';x.font='800 92px Tajawal, sans-serif';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=20;
+    var L=wrap(x,p.name,W-140).slice(0,3),lh=112,by=(p.price?1310:1560)+(1-a)*60;
+    L.forEach(function(s,k){x.fillText(s,W/2,by+k*lh)});
+    x.restore();
+    var bw=280*eoc(c01((t-1.2)/.8));
+    if(bw>1){x.fillStyle='#10b981';rr(x,(W-bw)/2,by+(L.length-1)*lh+80,bw,12,6);x.fill()}
+  }
+  if(p.price){
+    var q=c01((t-1.8)/.7);
+    if(q>0){
+      var sc=eob(q);if(t>2.6)sc*=1+.035*Math.sin((t-2.6)*6);
+      x.save();x.translate(W/2,1740);x.rotate(-3*Math.PI/180);x.scale(sc,sc);
+      x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=30;x.shadowOffsetY=10;
+      pill(x,0,0,580,150,'#fbbf24',p.price+' ريال','800 88px Tajawal, sans-serif','#1e1b4b');
+      x.restore();
+    }
+  }
+  var cc=c01((t-4.2)/.8);
+  if(cc>0){x.globalAlpha=cc;x.fillStyle='#34d399';x.font='700 54px Tajawal, sans-serif';x.fillText('اطلبه الآن',W/2,1860)}
+  x.restore();
+}
+function pickMime(){
+  if(typeof MediaRecorder==='undefined')return '';
+  var l=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  for(var i=0;i<l.length;i++){try{if(MediaRecorder.isTypeSupported(l[i]))return l[i]}catch(e){}}
+  return '';
+}
+function recordReel(){
+  return new Promise(function(res,rej){
+    var cv=$('reel'),D=6;
+    if(typeof MediaRecorder==='undefined'||!cv.captureStream){rej(new Error('هذا المتصفح لا يدعم تسجيل الفيديو. جرّب Chrome أو Edge أو Safari حديث.'));return}
+    var mime=pickMime(),o={videoBitsPerSecond:6000000};if(mime)o.mimeType=mime;
+    drawReelFrame(0);
+    var st=cv.captureStream(30),rec,ch=[];
+    try{rec=new MediaRecorder(st,o)}catch(e){rej(e);return}
+    rec.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
+    rec.onerror=function(e){rej((e&&e.error)||new Error('خطأ أثناء تسجيل الفيديو'))};
+    rec.onstop=function(){st.getTracks().forEach(function(k){k.stop()});res(new Blob(ch,{type:rec.mimeType||mime||'video/webm'}))};
+    rec.start(250);
+    var t0=performance.now();
+    (function f(now){
+      var t=Math.min((now-t0)/1000,D);
+      drawReelFrame(t);status('جاري تسجيل الريل… '+Math.round(t/D*100)+'% (أبقِ التبويب ظاهراً)');
+      if(t<D)requestAnimationFrame(f);else setTimeout(function(){if(rec.state!=='inactive')rec.stop()},300);
+    })(t0);
+  });
+}
+function prep(w,h,ar){var cv=$('reel');cv.width=w;cv.height=h;cv.parentNode.style.aspectRatio=ar}
+function showCanvas(){var v=$('reelVid');if(v){try{v.pause()}catch(e){}v.style.display='none'}$('reel').style.display=''}
+function showVideo(u){
+  var cv=$('reel'),v=$('reelVid');
+  if(!v){v=document.createElement('video');v.id='reelVid';v.controls=true;v.autoplay=true;v.loop=true;v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.style.cssText='width:100%;height:100%;object-fit:cover;display:block;background:#000';cv.parentNode.appendChild(v)}
+  v.src=u;cv.style.display='none';v.style.display='block';
+  var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+}
+function dropMedia(){
+  if(S.media&&S.media.url){try{URL.revokeObjectURL(S.media.url)}catch(e){}}
+  S.media=null;
+}
+async function makeMedia(){
+  var type=$('ptype').value;
+  dropMedia();
+  try{await document.fonts.load('800 40px Tajawal');await document.fonts.load('700 40px Tajawal')}catch(e){}
+  if(type==='post'){
+    prep(1080,1080,'1/1');showCanvas();status('جاري تصميم الصورة…');drawPoster();
+    var b=await new Promise(function(res,rej){try{$('reel').toBlob(function(k){k?res(k):rej(new Error('تعذر إنتاج الصورة النهائية'))},'image/jpeg',0.92)}catch(e){rej(e)}});
+    S.media={type:'post',blob:b,ext:'jpg',url:''};
+  }else{
+    prep(1080,1920,'9/16');showCanvas();
+    var vb=await recordReel();
+    var ext=/mp4/i.test(vb.type)?'mp4':'webm',u=URL.createObjectURL(vb);
+    S.media={type:'reel',blob:vb,ext:ext,url:u};
+    showVideo(u);
+  }
+}
+async function regen(){
+  if(S.busy||S.gen||!S.p||!S.c)return;
+  S.gen=true;$('repub').disabled=true;step(3,'run');
+  try{await makeMedia();step(3,'done');status('المعاينة جاهزة. راجعها ثم اضغط \"اعتماد ونشر\".')}
+  catch(e){step(3,'');status('تعذر تجهيز المعاينة: '+((e&&e.message)||e))}
+  finally{S.gen=false;$('repub').disabled=false}
 }
 function slots(){var b=new Date();b.setDate(b.getDate()+1);b.setHours(9,0,0,0);return [0,5,26,31,50].map(function(h,i){return new Date(b.getTime()+h*3600000+(Math.floor(Math.random()*40)+i*3)*60000)})}
 function fmt(d){return d.toLocaleString('ar-SA',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}
@@ -329,7 +428,7 @@ function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function renderPosts(){$('cap').value=S.c.caption;$('cap').oninput=function(){S.c.caption=$('cap').value}}
 function renderGallery(){
   var g=$('gal'),L=S.p.imgs;g.innerHTML='';
-  L.forEach(function(im,i){var t=document.createElement('img');t.src=im.src;t.alt='صورة '+(i+1);t.title='اختر هذه الصورة';t.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:8px;cursor:pointer;border:3px solid '+(i===(S.p.sel||0)?'#10b981':'transparent');t.onclick=function(){S.p.sel=i;drawPoster();renderGallery()};g.appendChild(t)});
+  L.forEach(function(im,i){var t=document.createElement('img');t.src=im.src;t.alt='صورة '+(i+1);t.title='اختر هذه الصورة';t.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:8px;cursor:pointer;border:3px solid '+(i===(S.p.sel||0)?'#10b981':'transparent');t.onclick=function(){S.p.sel=i;renderGallery();regen()};g.appendChild(t)});
 }
 
 function step(n,s){var e=document.querySelector('.step[data-s="'+n+'"]');e.classList.remove('run','done');if(s)e.classList.add(s)}
@@ -366,13 +465,14 @@ $('run').onclick=async function(){
     S.c=c;step(2,'done');
     $('out').classList.remove('hid');$('ptitle').textContent=p.name;$('pmeta').textContent=(p.price?p.price+' ريال':'السعر غير محدد')+' · '+p.imgs.length+' صور';
     renderPosts();renderGallery();$('out').scrollIntoView({behavior:'smooth'});
-    step(3,'run');drawPoster();await sleep(300);step(3,'done');
+    step(3,'run');S.gen=true;try{await makeMedia()}finally{S.gen=false}step(3,'done');
     if($('auto').checked&&cfg().hook){step(4,'run');status('Auto-Pilot: جاري الرفع والنشر…');await publish(true)}
-    else{status('الصورة جاهزة. اضغط "اعتماد ونشر" أو فعّل Auto-Pilot.')}
+    else{status('المعاينة جاهزة. اضغط "اعتماد ونشر" أو فعّل Auto-Pilot.')}
   }catch(e){status('حدث خطأ غير متوقع: '+(e.message||e))}
   finally{S.busy=false;$('run').disabled=false}
 };
-$('repub').onclick=function(){if(!S.p||S.busy)return;S.busy=true;step(4,'run');publish(false).then(function(){S.busy=false})};
+$('repub').onclick=function(){if(!S.p||S.busy)return;if(S.gen){status('انتظر اكتمال تجهيز المعاينة');return}S.busy=true;step(4,'run');publish(false).then(function(){S.busy=false})};
+$('ptype').onchange=function(){if(S.p&&S.c)regen()};
 $('cpJson').onclick=function(){var b=$('cpJson');var done=function(){b.textContent='تم النسخ ✔'};
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(S.lastJson).then(done,fb)}else fb();
   function fb(){var a=document.createElement('textarea');a.value=S.lastJson;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()}};
@@ -385,19 +485,17 @@ async function uploadImg(im){
   if(!r.ok)throw new Error('cld');var j=await r.json();im._cu=j.secure_url||'';return im._cu;
 }
 
-async function uploadProductImage(){
-  var cc=cfg(),im=S.p.imgs[S.p.sel||0];
-  if(im._cu)return im._cu;
-  if(im._f)return await uploadImg(im);
-  var f=null;
-  try{f=await compress(im)}catch(e){f=null}
-  var fd=new FormData();
-  if(f)fd.append('file',f,'product.jpg');else if(im._u)fd.append('file',im._u);else throw new Error('لا توجد صورة للرفع');
-  fd.append('upload_preset',cc.preset);
-  var r=await tfetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(cc.cloud)+'/image/upload',{method:'POST',body:fd},60000);
+async function uploadMedia(){
+  var m=S.media;if(!m||!m.blob)throw new Error('لا توجد وسائط جاهزة. أعد التجهيز أولاً');
+  if(m._cu)return m._cu;
+  var cc=cfg(),vid=m.type==='reel',fd=new FormData();
+  fd.append('file',m.blob,vid?('reel.'+m.ext):'poster.jpg');fd.append('upload_preset',cc.preset);
+  var r=await tfetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(cc.cloud)+'/'+(vid?'video':'image')+'/upload',{method:'POST',body:fd},vid?240000:60000);
   if(!r.ok){var em='';try{var ej=await r.json();em=(ej.error&&ej.error.message)||''}catch(e){}throw new Error(em||('HTTP '+r.status))}
   var j=await r.json();if(!j.secure_url)throw new Error('لم يرجع Cloudinary رابطاً صالحاً');
-  im._cu=j.secure_url;return im._cu;
+  var u=j.secure_url;
+  if(vid&&!/\.mp4(\?|$)/i.test(u))u=u.replace(/\.[a-z0-9]+(\?.*)?$/i,'.mp4$1');
+  m._cu=u;return u;
 }
 
 function pubBox(){var b=$('pubLog');if(!b){b=document.createElement('div');b.id='pubLog';b.style.cssText='margin-top:14px;text-align:center;font-weight:700;line-height:1.9;word-break:break-all';$('upOk').parentNode.insertBefore(b,$('upOk'))}return b}
@@ -408,13 +506,15 @@ async function publish(silent){
   try{
     var c=cfg();
     if(S.gemErr)L('⚠️ '+S.gemErr+' (استُخدم الوضع التجريبي لتوليد النص)',true);
-    var l1=L('1. جاري رفع الصورة...'),imgUrl='';
-    try{imgUrl=await uploadProductImage();l1.textContent='1. تم رفع الصورة إلى Cloudinary ✔'}
-    catch(e){imgUrl='';l1.style.color=RED;l1.textContent='1. ❌ تعذر رفع الصورة إلى Cloudinary: '+((e&&e.message)||String(e))}
+    if(!S.media){L('لا توجد معاينة جاهزة. أعد التجهيز أولاً.',true);step(4,'');status('لم يكتمل النشر');btn.disabled=false;return}
+    var vd=S.media.type==='reel',nm=vd?'الفيديو':'الصورة';
+    var l1=L('1. جاري رفع '+nm+'...'),imgUrl='';
+    try{imgUrl=await uploadMedia();l1.textContent='1. تم رفع '+nm+' إلى Cloudinary ✔'}
+    catch(e){imgUrl='';l1.style.color=RED;l1.textContent='1. ❌ تعذر رفع '+nm+' إلى Cloudinary: '+((e&&e.message)||String(e))}
     if(!imgUrl||imgUrl.indexOf('https://')!==0){L('تم إيقاف العملية ولم يُرسل أي طلب إلى Make.com.',true);step(4,'');status('لم يكتمل النشر');btn.disabled=false;return}
     var tags=(S.c.hashtags||[]).join(' '),cap=S.c.caption||'';
     if(tags&&cap.indexOf('#')<0)cap+='\n'+tags;
-    var payload={type:$('ptype').value,image_url:imgUrl,title:S.p.name,price:S.p.price||'',caption:cap};
+    var payload={type:S.media.type,image_url:imgUrl,title:S.p.name,price:S.p.price||'',caption:cap};
     S.lastJson=JSON.stringify(payload,null,2);
     var host='';try{host=new URL(c.hook).host}catch(e){host=c.hook}
     var l2=L('2. جاري الإرسال إلى Make ('+host+')...'),okk=false;
