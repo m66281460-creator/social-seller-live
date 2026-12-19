@@ -50,6 +50,12 @@ html,body{overflow-x:hidden;max-width:100%}
 #landing .chip{font-size:13px;padding:6px 12px}
 #appMain{padding-left:12px;padding-right:12px}
 }
+.sopt{transition:border-color .2s,box-shadow .2s}
+.sopt:has(input:checked){border-color:var(--em);box-shadow:0 0 0 3px rgba(16,185,129,.2)}
+.sch-amber{background:rgba(245,158,11,.14);border:1px solid #f59e0b;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.8;color:var(--ink)}
+.sch-row{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--bg)}
+.sch-cd{font-variant-numeric:tabular-nums;font-weight:800;direction:ltr;unicode-bidi:isolate}
+.sch-th{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--soft);flex:none;display:grid;place-items:center;font-size:24px}
 </style>
 </head>
 <body>
@@ -99,6 +105,19 @@ html,body{overflow-x:hidden;max-width:100%}
         <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="auto"> وضع التشغيل الآلي الكامل (Auto-Pilot)</label>
         <span id="status" class="text-sm" style="color:var(--mute)"></span>
       </div>
+      <div class="mt-5" id="schedBox">
+        <div class="font-bold mb-2">موعد النشر</div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <label class="card sopt p-3 flex items-center gap-3 cursor-pointer"><input type="radio" name="smode" value="now" checked> نشر فوري الآن</label>
+          <label class="card sopt p-3 flex items-center gap-3 cursor-pointer"><input type="radio" name="smode" value="scheduled"> جدولة موعد النشر</label>
+        </div>
+        <div id="schedPick" class="hid mt-3">
+          <label class="block mb-1 font-bold" for="schedAt">التاريخ والوقت (بتوقيت السعودية UTC+03:00)</label>
+          <input id="schedAt" type="datetime-local" step="60" class="inp" style="max-width:320px">
+          <div id="schedHint" class="text-sm mt-2" style="color:var(--mute)"></div>
+          <div class="sch-amber mt-3" role="note">⏰ <b>مهم:</b> أبقِ تبويب هذا الموقع مفتوحاً في المتصفح ليتم الإرسال التلقائي في الموعد المحدد. إذا أُغلق التبويب يُرسَل المنشور تلقائياً عند فتح الصفحة مرة أخرى بعد حلول الموعد.</div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -131,6 +150,15 @@ html,body{overflow-x:hidden;max-width:100%}
       
     </section>
   </div>
+
+  <section class="card p-5" id="schedSec" aria-labelledby="schedTitle">
+    <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+      <h2 class="font-extrabold text-lg" id="schedTitle">المنشورات المجدولة</h2>
+      <span class="tm" id="schedCount"></span>
+    </div>
+    <div id="schedWarn" class="sch-amber hid mb-3" role="note">⏰ أبقِ تبويب الموقع مفتوحاً ليتم الإرسال التلقائي في الموعد المحدد. لا تتركه نائماً أو مغلقاً، فالمنشور لا يُرسل إلا والصفحة مفتوحة.</div>
+    <div id="schedList" class="space-y-3"></div>
+  </section>
 </main>
 
 <section id="plansView" class="hid" style="position:fixed;inset:0;z-index:45;overflow:auto;background:var(--bg);padding:max(16px,env(safe-area-inset-top)) 16px 32px">
@@ -646,6 +674,7 @@ async function uploadMedia(){
 
 function pubBox(){var b=$('pubLog');if(!b){b=document.createElement('div');b.id='pubLog';b.style.cssText='margin-top:14px;text-align:center;font-weight:700;line-height:1.9;word-break:break-all';$('upOk').parentNode.insertBefore(b,$('upOk'))}return b}
 async function publish(silent){
+  if(schedMode()==='scheduled')return scheduleCurrent(silent);
   var btn=$('repub'),box=pubBox(),ub=$('upOk'),RED='#ef4444';
   box.innerHTML='';ub.classList.add('hid');btn.disabled=true;step(4,'run');
   function L(t,bad){var d=document.createElement('div');d.textContent=t;if(bad)d.style.color=RED;box.appendChild(d);return d}
@@ -680,6 +709,165 @@ async function publish(silent){
   }catch(e){L('❌ خطأ غير متوقع: '+((e&&e.message)||String(e)),true);step(4,'');status('لم يكتمل النشر')}
   btn.disabled=false;
 }
+
+/* ============ جدولة النشر محلياً (localStorage) ============ */
+var SKEY='ssa_sched',TZ_OFF=3*3600*1000,REPUB_TXT=$('repub').textContent,sendQ=Promise.resolve();
+function schedMode(){var r=document.querySelector('input[name="smode"]:checked');return r?r.value:'now'}
+function pad2(n){return String(n).padStart(2,'0')}
+function ruLocalStr(ms){var d=new Date(ms+TZ_OFF);return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate())+'T'+pad2(d.getUTCHours())+':'+pad2(d.getUTCMinutes())}
+function parseRu(v){var m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v||'');if(!m)return NaN;return Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])-TZ_OFF}
+function fmtRu(ms){
+  try{return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',dateStyle:'medium',timeStyle:'short'}).format(new Date(ms))}
+  catch(e){var d=new Date(ms+TZ_OFF);return d.getUTCFullYear()+'/'+pad2(d.getUTCMonth()+1)+'/'+pad2(d.getUTCDate())+' '+pad2(d.getUTCHours())+':'+pad2(d.getUTCMinutes())}
+}
+function loadS(){try{var a=JSON.parse(localStorage.getItem(SKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function saveS(a){try{localStorage.setItem(SKEY,JSON.stringify(a.slice(-60)));return true}catch(e){return false}}
+function cdText(ms){
+  var s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+  return h+' س '+pad2(m)+' د '+pad2(x)+' ث';
+}
+function refreshMin(){
+  var el=$('schedAt');if(!el)return;
+  el.min=ruLocalStr(Date.now()+60000);
+  checkSchedInput();
+}
+function checkSchedInput(){
+  var el=$('schedAt'),h=$('schedHint'),w=parseRu(el.value);
+  if(!el.value){h.textContent='اختر تاريخ ووقت النشر.';h.style.color='var(--mute)';return false}
+  if(!isFinite(w)||w<Date.now()+30000){h.textContent='⚠️ لا يمكن اختيار وقت في الماضي. اختر وقتاً بعد دقيقة على الأقل.';h.style.color='#ef4444';return false}
+  h.textContent='سيُرسل في: '+fmtRu(w)+' (توقيت السعودية) — بعد '+cdText(w-Date.now());h.style.color='var(--mute)';return true;
+}
+function applyMode(){
+  var sc=schedMode()==='scheduled';
+  $('schedPick').classList.toggle('hid',!sc);
+  $('repub').textContent=sc?'اعتماد وجدولة 🗓️':REPUB_TXT;
+  if(sc){
+    var el=$('schedAt');el.min=ruLocalStr(Date.now()+60000);
+    if(!el.value){var t=Date.now()+3600000;t=Math.ceil(t/300000)*300000;el.value=ruLocalStr(t)}
+    refreshMin();
+  }
+}
+Array.prototype.forEach.call(document.querySelectorAll('input[name="smode"]'),function(r){r.addEventListener('change',applyMode)});
+$('schedAt').addEventListener('input',checkSchedInput);
+$('schedAt').addEventListener('change',checkSchedInput);
+
+var ST_LAB={pending:'بانتظار الموعد ⏳',sending:'جاري الإرسال…',sent:'تم النشر بنجاح ✅',failed:'فشل الإرسال ⚠️'};
+function renderSched(){
+  var a=loadS(),box=$('schedList');if(!box)return;
+  var rank={sending:0,pending:1,failed:2,sent:3};
+  a.sort(function(x,y){return (rank[x.status]-rank[y.status])||(x.status==='sent'?(y.sentAt||0)-(x.sentAt||0):x.when-y.when)});
+  box.innerHTML='';
+  var np=a.filter(function(x){return x.status==='pending'||x.status==='sending'}).length;
+  $('schedCount').textContent=a.length?(np+' قيد الانتظار من '+a.length):'';
+  $('schedWarn').classList.toggle('hid',np===0);
+  if(!a.length){var e=document.createElement('p');e.className='text-sm';e.style.color='var(--mute)';e.textContent='لا توجد منشورات مجدولة حالياً. اختر "جدولة موعد النشر" ثم اعتمد المنشور ليظهر هنا.';box.appendChild(e);return}
+  a.forEach(function(it){
+    var row=document.createElement('div');row.className='sch-row';
+    var right=document.createElement('div');right.className='flex items-center gap-3';right.style.minWidth='0';right.style.flex='1 1 260px';
+    var th;
+    if(it.mtype==='post'&&it.payload&&/^https:\/\//.test(it.payload.image_url||'')){th=document.createElement('img');th.className='sch-th';th.alt='';th.loading='lazy';th.src=it.payload.image_url}
+    else{th=document.createElement('div');th.className='sch-th';th.textContent=it.mtype==='reel'?'🎬':'🖼️'}
+    var info=document.createElement('div');info.style.minWidth='0';
+    var t1=document.createElement('div');t1.className='font-bold';t1.style.wordBreak='break-word';t1.textContent=(it.mtype==='reel'?'ريل · ':'منشور · ')+(it.title||'');
+    var t2=document.createElement('div');t2.className='text-sm';t2.style.color='var(--mute)';t2.textContent='الموعد: '+fmtRu(it.when)+' (توقيت السعودية)';
+    var t3=document.createElement('div');t3.className='text-sm mt-1';
+    var b=document.createElement('span');b.className='tm';b.textContent=ST_LAB[it.status]||it.status;
+    if(it.status==='sent'){b.style.background='#10b981';b.style.color='#022c22'}
+    if(it.status==='failed'){b.style.background='#ef4444';b.style.color='#fff'}
+    t3.appendChild(b);
+    if(it.status==='pending'){var cd=document.createElement('span');cd.className='sch-cd';cd.style.marginInlineStart='10px';cd.setAttribute('data-cd',it.id);cd.setAttribute('data-when',String(it.when));cd.textContent=cdText(it.when-Date.now());t3.appendChild(cd)}
+    info.appendChild(t1);info.appendChild(t2);info.appendChild(t3);
+    if(it.status==='sent'){var t4=document.createElement('div');t4.className='text-sm';t4.style.color='#10b981';t4.textContent='أُرسل في '+fmtRu(it.sentAt)+(it.late?' (تأخر لأن الصفحة كانت مغلقة وقت الموعد)':'');info.appendChild(t4)}
+    if(it.status==='failed'&&it.error){var t5=document.createElement('div');t5.className='text-sm';t5.style.color='#ef4444';t5.style.wordBreak='break-word';t5.textContent=it.error;info.appendChild(t5)}
+    right.appendChild(th);right.appendChild(info);
+    var act=document.createElement('div');act.className='flex gap-2 flex-wrap';
+    if(it.status==='pending'||it.status==='failed'){
+      var bn=document.createElement('button');bn.type='button';bn.className='btn';bn.textContent=it.status==='failed'?'إعادة الإرسال الآن':'نشر الآن فوراً';
+      bn.onclick=function(){queueSend(it.id,true)};act.appendChild(bn);
+    }
+    var bd=document.createElement('button');bd.type='button';bd.className='btn2';bd.textContent='حذف';bd.disabled=(it.status==='sending');
+    bd.onclick=function(){if(!confirm('حذف هذا المنشور من قائمة الجدولة؟'))return;saveS(loadS().filter(function(x){return x.id!==it.id}));renderSched()};
+    act.appendChild(bd);
+    row.appendChild(right);row.appendChild(act);box.appendChild(row);
+  });
+}
+function updCd(){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cd]'),function(n){
+    var w=+n.getAttribute('data-when');n.textContent=Date.now()>=w?'حان الموعد…':cdText(w-Date.now());
+  });
+  if(schedMode()==='scheduled'&&$('schedAt').value)checkSchedInput();
+}
+function queueSend(id,manual){sendQ=sendQ.then(function(){return sendItem(id,manual)}).catch(function(){})}
+async function sendItem(id,manual){
+  var a=loadS(),it=a.filter(function(x){return x.id===id})[0];
+  if(!it||it.status==='sent')return;
+  if(it.status==='sending'&&Date.now()-(it.claimedAt||0)<180000)return;
+  if(!manual&&it.status!=='pending')return;
+  var tok=Math.random().toString(36).slice(2);
+  it.late=!manual&&(Date.now()-it.when>120000);
+  it.status='sending';it.claimedAt=Date.now();it.tok=tok;saveS(a);
+  var chk=loadS().filter(function(x){return x.id===id})[0];
+  if(!chk||chk.tok!==tok)return;
+  renderSched();
+  var c=cfg(),params=new URLSearchParams(),pl=it.payload||{},ok=false,msg='';
+  Object.keys(pl).forEach(function(k){params.append(k,String(pl[k]))});
+  try{
+    var r=await fetch(c.hook,{method:'POST',body:params});
+    if(r.ok)ok=true;
+    else{var tx='';try{tx=(await r.text()).slice(0,160)}catch(e){}msg='رد Make برمز '+r.status+(tx?': '+tx:'')}
+  }catch(e){msg='تعذّر قراءة رد Make (قد يكون الطلب وصل رغم ذلك). تحقق من سجل التنفيذ في Make قبل إعادة الإرسال.'}
+  a=loadS();it=a.filter(function(x){return x.id===id})[0];
+  if(!it)return;
+  if(ok){it.status='sent';it.sentAt=Date.now();it.error=''}else{it.status='failed';it.error=msg}
+  it.tok='';saveS(a);renderSched();
+}
+function tick(){
+  if(navigator.onLine===false)return;
+  var a=loadS(),now=Date.now(),ch=false;
+  a.forEach(function(it){if(it.status==='sending'&&now-(it.claimedAt||0)>=180000){it.status='failed';it.error='انقطع الإرسال قبل اكتماله. تحقق من Make قبل إعادة الإرسال.';ch=true}});
+  if(ch){saveS(a);renderSched()}
+  a.filter(function(it){return it.status==='pending'&&it.when<=now}).forEach(function(it){queueSend(it.id,false)});
+}
+
+async function scheduleCurrent(silent){
+  var btn=$('repub'),box=pubBox(),ub=$('upOk'),RED='#ef4444';
+  box.innerHTML='';ub.classList.add('hid');btn.disabled=true;step(4,'run');
+  function L(t,bad){var d=document.createElement('div');d.textContent=t;if(bad)d.style.color=RED;box.appendChild(d);return d}
+  function stop(m){step(4,'');status(m||'لم تكتمل الجدولة')}
+  try{
+    var when=parseRu($('schedAt').value);
+    if(!isFinite(when)){L('اختر تاريخ ووقت النشر أولاً.',true);stop();return}
+    if(when<Date.now()+30000){L('لا يمكن اختيار وقت في الماضي. اختر وقتاً بعد دقيقة على الأقل.',true);stop();return}
+    if(S.gemErr)L('⚠️ '+S.gemErr+' (استُخدم الوضع التجريبي لتوليد النص)',true);
+    if(!S.media){L('لا توجد معاينة جاهزة. أعد التجهيز أولاً.',true);stop();return}
+    var vd=S.media.type==='reel',nm=vd?'الفيديو':'الصورة';
+    var l1=L('1. جاري رفع '+nm+' مسبقاً إلى Cloudinary...'),imgUrl='';
+    try{imgUrl=await uploadMedia();l1.textContent='1. تم رفع '+nm+' إلى Cloudinary ✔'}
+    catch(e){imgUrl='';l1.style.color=RED;l1.textContent='1. ❌ تعذر رفع '+nm+' إلى Cloudinary: '+((e&&e.message)||String(e))}
+    if(!imgUrl||imgUrl.indexOf('https://')!==0){L('تم إيقاف العملية ولم تُحفظ أي جدولة.',true);stop();return}
+    var tags=(S.c.hashtags||[]).join(' '),cap=S.c.caption||'';
+    if(tags&&cap.indexOf('#')<0)cap+='\n'+tags;
+    var payload={type:S.media.type,image_url:imgUrl,title:S.p.name,price:S.p.price||'',caption:cap};
+    var a=loadS();
+    if(a.some(function(x){return x.status==='pending'&&x.when===when&&x.payload&&x.payload.image_url===imgUrl})){L('هذا المنشور مجدول مسبقاً في نفس الموعد.',true);stop();return}
+    a.push({id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:'pending',when:when,created:Date.now(),title:S.p.name,mtype:S.media.type,payload:payload});
+    if(!saveS(a)){L('تعذر الحفظ في ذاكرة المتصفح (التخزين معطّل أو ممتلئ).',true);stop();return}
+    renderSched();
+    var l2=L('2. تم حفظ الحزمة الجاهزة في الجدولة ✔');l2.style.color='#10b981';
+    var l3=L('3. موعد الإرسال: '+fmtRu(when)+' (توقيت السعودية). أبقِ هذا التبويب مفتوحاً.');l3.style.color='#10b981';
+    ub.style.background='#10b981';ub.style.color='#022c22';ub.textContent='🗓️ تمت الجدولة: '+fmtRu(when)+' — راجع قائمة "المنشورات المجدولة" أسفل الصفحة';ub.classList.remove('hid');
+    step(4,'done');status('تمت الجدولة ✔ — أبقِ التبويب مفتوحاً');
+  }catch(e){L('❌ خطأ غير متوقع: '+((e&&e.message)||String(e)),true);stop()}
+  btn.disabled=false;
+}
+
+renderSched();
+tick();
+setInterval(tick,5000);
+setInterval(updCd,1000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){tick();updCd()}});
+window.addEventListener('online',tick);
+window.addEventListener('storage',function(e){if(e.key===SKEY)renderSched()});
 })();
 </script>
 </body>
